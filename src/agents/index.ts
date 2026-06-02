@@ -105,6 +105,7 @@ const loadSubagentTools = (
           childDescription: agent.description,
           childName: agent.name,
           descriptionOverride: agentSubagent.descriptionOverride,
+          permission: agentSubagent.permission,
         })
         .from(agentSubagent)
         .innerJoin(agent, eq(agent.id, agentSubagent.childAgentId))
@@ -114,6 +115,17 @@ const loadSubagentTools = (
     const result: Record<string, Tool> = {};
 
     for (const row of rows) {
+      const permission = resolvePermission({
+        access: "write",
+        configured: row.permission,
+        depth: parentDepth,
+      });
+
+      if (permission === "deny") {
+        yield* Effect.logDebug(`sub-agent "${row.alias}" filtered: permission "deny"`);
+        continue;
+      }
+
       result[`${SUBAGENT_PREFIX}${row.alias}`] = buildSubagentTool({
         childDescription: row.childDescription ?? "",
         childName: row.childName,
@@ -122,6 +134,7 @@ const loadSubagentTools = (
           childAgentId: row.childAgentId,
           descriptionOverride: row.descriptionOverride,
         },
+        needsApproval: permission === "ask",
         ownerId,
         parentDepth,
         sandbox,

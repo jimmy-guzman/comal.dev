@@ -11,7 +11,7 @@ type EvalEntry = VersionRow["evals"][number];
 type IdentifiedEvalEntry = EvalEntry & { id: string };
 type SubAgentEntry = Pick<
   typeof agentSubagent.$inferSelect,
-  "alias" | "childAgentId" | "descriptionOverride"
+  "alias" | "childAgentId" | "descriptionOverride" | "permission"
 >;
 type ToolEntry = Pick<typeof agentTool.$inferSelect, "config" | "toolId">;
 type VersionRow = typeof agentVersion.$inferSelect;
@@ -84,7 +84,8 @@ const diffSubAgents = (a: SubAgentEntry[], b: SubAgentEntry[]): SubAgentDiff => 
 
       if (
         aEntry.alias === bEntry.alias &&
-        aEntry.descriptionOverride === bEntry.descriptionOverride
+        aEntry.descriptionOverride === bEntry.descriptionOverride &&
+        aEntry.permission === bEntry.permission
       ) {
         return [];
       }

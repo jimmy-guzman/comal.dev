@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import type { Permission } from "@/agents/tools/meta";
+
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +18,13 @@ import {
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export interface OwnedAgent {
@@ -27,7 +36,14 @@ interface SubAgentSelection {
   alias: string;
   childAgentId: string;
   descriptionOverride: string;
+  permission: Permission;
 }
+
+const PERMISSION_LABELS: Record<Permission, string> = {
+  allow: "allow (run without asking)",
+  ask: "ask (approve before running)",
+  deny: "deny (block)",
+};
 
 interface Props {
   currentAgentId?: string;
@@ -161,6 +177,32 @@ const SubAgentRow = ({
             value={entry.descriptionOverride}
           />
         </Field>
+        <Field>
+          <FieldLabel className="text-xs">permission</FieldLabel>
+          <FieldDescription className="text-xs">
+            ask prompts you to approve before the parent runs this sub-agent. deny blocks it.
+          </FieldDescription>
+          <Select
+            disabled={readOnly}
+            onValueChange={(next) => {
+              onChange({ ...entry, permission: next as Permission });
+            }}
+            value={entry.permission}
+          >
+            <SelectTrigger className="text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {(["allow", "ask", "deny"] as const).map((option) => {
+                return (
+                  <SelectItem key={option} value={option}>
+                    {PERMISSION_LABELS[option]}
+                  </SelectItem>
+                );
+              })}
+            </SelectContent>
+          </Select>
+        </Field>
       </div>
     </div>
   );
@@ -184,7 +226,12 @@ export const AgentSubagentPicker = ({
   const handleAdd = (agent: OwnedAgent) => {
     onChange([
       ...value,
-      { alias: slugify(agent.name), childAgentId: agent.id, descriptionOverride: "" },
+      {
+        alias: slugify(agent.name),
+        childAgentId: agent.id,
+        descriptionOverride: "",
+        permission: "allow",
+      },
     ]);
   };
 
@@ -225,8 +272,8 @@ export const AgentSubagentPicker = ({
       {value.length > 0 ? (
         <Alert>
           <AlertDescription>
-            A tool set to "ask" runs automatically when its agent is invoked here as a sub-agent.
-            Sub-agents can't prompt for approval yet.
+            A sub-agent set to "ask" prompts you to approve before it runs. Once it runs, its own
+            tools execute without further prompts.
           </AlertDescription>
         </Alert>
       ) : null}

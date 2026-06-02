@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
 
+import type { Permission } from "@/agents/tools/meta";
 import type { OwnedAgent } from "@/components/agent-subagent-picker";
 import type { FormAssertion } from "@/components/tool-call-assertion-form";
 import type { ModelId } from "@/config/models";
@@ -16,6 +17,7 @@ import type { ModelOutputCosts } from "@/lib/model-pricing";
 
 import { createAgentAction } from "@/actions/create-agent";
 import { updateAgentAction } from "@/actions/update-agent";
+import { permissions } from "@/agents/tools/meta";
 import { AgentEvalPicker } from "@/components/agent-eval-picker";
 import { AgentSubagentPicker } from "@/components/agent-subagent-picker";
 import { AgentToolPicker } from "@/components/agent-tool-picker";
@@ -86,6 +88,7 @@ const formSchema = z.object({
           .regex(/^[\w-]+$/, "alias may only contain letters, numbers, hyphens, and underscores."),
         childAgentId: z.string().min(1),
         descriptionOverride: z.string().trim().max(1024),
+        permission: z.enum(permissions),
       }),
     )
     .superRefine((items, ctx) => {
@@ -145,7 +148,12 @@ interface InitialAgent {
   }[];
   id: string;
   name: string;
-  subAgents: { alias: string; childAgentId: string; descriptionOverride: null | string }[];
+  subAgents: {
+    alias: string;
+    childAgentId: string;
+    descriptionOverride: null | string;
+    permission: Permission;
+  }[];
   systemPrompt: string;
   tools: { config: unknown; toolId: string }[];
 }
@@ -290,6 +298,7 @@ export const AgentForm = ({
             alias: s.alias,
             childAgentId: s.childAgentId,
             descriptionOverride: s.descriptionOverride ?? "",
+            permission: s.permission,
           };
         }) ?? [],
       systemPrompt: initialAgent?.systemPrompt ?? "",
@@ -320,6 +329,7 @@ export const AgentForm = ({
             alias: s.alias.trim(),
             childAgentId: s.childAgentId,
             descriptionOverride: s.descriptionOverride.trim() || undefined,
+            permission: s.permission,
           };
         }),
         systemPrompt: value.systemPrompt.trim(),

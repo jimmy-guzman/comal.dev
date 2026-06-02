@@ -23,6 +23,7 @@ interface BuildSubagentToolArgs {
   childDescription: string;
   childName: string;
   link: SubagentLink;
+  needsApproval: boolean;
   ownerId: string;
   parentDepth: number;
   sandbox: boolean;
@@ -83,6 +84,7 @@ export const buildSubagentTool = ({
   childDescription,
   childName,
   link,
+  needsApproval,
   ownerId,
   parentDepth,
   sandbox,
@@ -174,6 +176,7 @@ export const buildSubagentTool = ({
       };
     },
     inputSchema,
+    needsApproval,
     toModelOutput: ({ output }) => {
       const parsed = outputSchema.safeParse(output);
       const text = parsed.success && parsed.data.status === "done" ? (parsed.data.text ?? "") : "";

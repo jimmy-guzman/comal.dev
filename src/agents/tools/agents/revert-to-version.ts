@@ -65,6 +65,7 @@ export const buildAgentsRevertToVersion = (_config: unknown, context: ToolContex
                 alias: s.alias,
                 childAgentId: s.childAgentId,
                 descriptionOverride: s.descriptionOverride ?? undefined,
+                permission: s.permission,
               };
             }),
             systemPrompt: version.systemPrompt,

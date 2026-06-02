@@ -7,9 +7,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import type { Permission } from "@/agents/tools/meta";
 import type { OwnedAgent } from "@/components/agent-subagent-picker";
 
 import { updateAgentSubagentsAction } from "@/actions/update-agent-subagents";
+import { permissions } from "@/agents/tools/meta";
 import { AgentSubagentPicker } from "@/components/agent-subagent-picker";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -25,6 +27,7 @@ const formSchema = z.object({
         .regex(/^[\w-]+$/, "alias may only contain letters, numbers, hyphens, and underscores."),
       childAgentId: z.string().min(1),
       descriptionOverride: z.string().trim().max(1024),
+      permission: z.enum(permissions),
     }),
   ),
 });
@@ -65,11 +68,17 @@ interface SubAgentEntry {
   alias: string;
   childAgentId: string;
   descriptionOverride: string;
+  permission: Permission;
 }
 
 interface Props {
   agentId: string;
-  initialSubAgents: { alias: string; childAgentId: string; descriptionOverride: null | string }[];
+  initialSubAgents: {
+    alias: string;
+    childAgentId: string;
+    descriptionOverride: null | string;
+    permission: Permission;
+  }[];
   ownedAgents: OwnedAgent[];
   readOnly?: boolean;
 }
@@ -99,6 +108,7 @@ export const AgentSubagentsForm = ({
           alias: s.alias,
           childAgentId: s.childAgentId,
           descriptionOverride: s.descriptionOverride ?? "",
+          permission: s.permission,
         };
       }),
     },
@@ -110,6 +120,7 @@ export const AgentSubagentsForm = ({
             alias: s.alias.trim(),
             childAgentId: s.childAgentId,
             descriptionOverride: s.descriptionOverride.trim() || undefined,
+            permission: s.permission,
           };
         }),
       });

@@ -6,6 +6,7 @@ const subagentTool = buildSubagentTool({
   childDescription: "Fetches the latest NBA news.",
   childName: "nba-news-getter",
   link: { alias: "nba-news-getter", childAgentId: "child-agent", descriptionOverride: null },
+  needsApproval: false,
   ownerId: "owner",
   parentDepth: 0,
   sandbox: false,

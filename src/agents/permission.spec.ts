@@ -25,11 +25,16 @@ describe("resolvePermission", () => {
     expect(resolvePermission({ access: "read", configured: undefined, depth: 0 })).toBe("allow");
   });
 
-  it("should downgrade a sub-agent's ask to allow (no human to prompt yet)", () => {
-    expect(resolvePermission({ access: "read", configured: "ask", depth: 1 })).toBe("allow");
+  it("should gate a sub-agent delegation with ask at the top level", () => {
+    expect(resolvePermission({ access: "write", configured: "ask", depth: 0 })).toBe("ask");
   });
 
-  it("should still deny a sub-agent tool configured deny", () => {
+  it("should downgrade ask to allow one level down, where no human can be prompted", () => {
+    expect(resolvePermission({ access: "read", configured: "ask", depth: 1 })).toBe("allow");
+    expect(resolvePermission({ access: "write", configured: "ask", depth: 1 })).toBe("allow");
+  });
+
+  it("should still deny a configured deny one level down", () => {
     expect(resolvePermission({ access: "write", configured: "deny", depth: 1 })).toBe("deny");
   });
 

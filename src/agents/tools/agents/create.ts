@@ -10,6 +10,7 @@ import { AgentService } from "@/lib/agents";
 
 import type { ToolContext } from "../types";
 
+import { permissions } from "../meta";
 import { tools as toolRegistry } from "../registry";
 
 const DEFAULT_MODEL = "google/gemini-2.5-flash";
@@ -39,6 +40,12 @@ const subAgentSchema = z.object({
     .max(500)
     .optional()
     .describe("Optional description override for the sub-agent tool."),
+  permission: z
+    .enum(permissions)
+    .default("allow")
+    .describe(
+      "Delegation gate: allow runs the sub-agent without asking, ask prompts the user before running it, deny blocks it.",
+    ),
 });
 
 export const buildAgentsCreate = (_config: unknown, context: ToolContext) => {

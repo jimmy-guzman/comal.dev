@@ -12,6 +12,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
+import type { Permission } from "@/agents/tools/meta";
 import type { ToolCallAssertion } from "@/lib/eval-input-schema";
 
 import { user } from "./auth-schema";
@@ -70,6 +71,7 @@ export const agentSubagent = pgTable(
     parentAgentId: text("parent_agent_id")
       .notNull()
       .references(() => agent.id, { onDelete: "cascade" }),
+    permission: text("permission").$type<Permission>().notNull().default("allow"),
   },
   (table) => {
     return [
@@ -77,6 +79,10 @@ export const agentSubagent = pgTable(
       unique("agent_subagent_parent_alias_unique").on(table.parentAgentId, table.alias),
       index("agent_subagent_child_idx").on(table.childAgentId),
       check("agent_subagent_no_self", sql`${table.parentAgentId} <> ${table.childAgentId}`),
+      check(
+        "agent_subagent_permission_valid",
+        sql`${table.permission} in ('allow', 'ask', 'deny')`,
+      ),
     ];
   },
 );
@@ -109,7 +115,10 @@ export const agentVersion = pgTable(
     modelId: text("model_id").notNull(),
     subAgents: jsonb("sub_agents")
       .$type<
-        Pick<typeof agentSubagent.$inferSelect, "alias" | "childAgentId" | "descriptionOverride">[]
+        Pick<
+          typeof agentSubagent.$inferSelect,
+          "alias" | "childAgentId" | "descriptionOverride" | "permission"
+        >[]
       >()
       .notNull()
       .default([]),

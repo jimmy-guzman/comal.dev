@@ -32,6 +32,7 @@ export const buildAgentsGet = (_config: unknown, context: ToolContext) => {
             alias: s.alias,
             childAgentId: s.childAgentId,
             descriptionOverride: s.descriptionOverride,
+            permission: s.permission,
           };
         }),
         suggestions: agent.suggestions,
