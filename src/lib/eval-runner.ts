@@ -75,6 +75,7 @@ export class EvalRunnerService extends Effect.Service<EvalRunnerService>()("Eval
             const streamContext = {
               conversationId,
               modelId: agentConfig.defaultModelId,
+              subagentCalls: new Map<string, number>(),
             } satisfies ChatStreamContext;
 
             const result = streamText({

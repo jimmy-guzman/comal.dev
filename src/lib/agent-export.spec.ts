@@ -45,7 +45,7 @@ describe("walkAgentGraph", () => {
           id: "a",
           name: "Alpha",
           systemPrompt: "You are Alpha.",
-          tools: [{ config: { needsApproval: false }, toolId: "web.fetch" }],
+          tools: [{ config: { permission: "allow" }, toolId: "web.fetch" }],
         }),
       ],
     ]);
@@ -59,7 +59,7 @@ describe("walkAgentGraph", () => {
       subAgents: [],
       suggestions: [],
       systemPrompt: "You are Alpha.",
-      tools: [{ config: { needsApproval: false }, toolId: "web.fetch" }],
+      tools: [{ config: { permission: "allow" }, toolId: "web.fetch" }],
     });
   });
 

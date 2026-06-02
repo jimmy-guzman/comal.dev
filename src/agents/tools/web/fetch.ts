@@ -8,7 +8,6 @@ import { fetch } from "undici";
 import { z } from "zod";
 
 import { assertSafeUrl, getSafeDispatcher } from "./fetch-safety";
-import { webFetchMeta } from "./fetch.meta";
 
 const MAX_RESPONSE_SIZE = 5 * 1024 * 1024; // 5MB
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -138,13 +137,9 @@ const fetchWithSafeRedirects = async ({ format, signal, url }: FetchArgs) => {
   throw new Error("Too many redirects");
 };
 
-export const buildWebFetch = (config: unknown, _context: unknown) => {
-  const { needsApproval } = webFetchMeta.configSchema.parse(config);
-
+export const buildWebFetch = (_config: unknown, _context: unknown) => {
   return tool({
-    description: needsApproval
-      ? "Fetch the content of a URL and return it as markdown, plain text, or raw HTML. Always ask for user confirmation before fetching."
-      : "Fetch the content of a URL and return it as markdown, plain text, or raw HTML.",
+    description: "Fetch the content of a URL and return it as markdown, plain text, or raw HTML.",
     execute: async ({ format, timeout, url }) => {
       const timeoutSeconds = timeout ?? DEFAULT_TIMEOUT_MS / 1000;
       const timeoutMs = Math.min(timeoutSeconds * 1000, MAX_TIMEOUT_MS);
@@ -192,6 +187,5 @@ export const buildWebFetch = (config: unknown, _context: unknown) => {
         .describe("Optional timeout in seconds (max 120). Defaults to 30."),
       url: z.string().describe("The URL to fetch. Must start with http:// or https://."),
     }),
-    needsApproval,
   });
 };

@@ -5,9 +5,8 @@ import type { ToolContext } from "../types";
 
 import { formatResultsAsMarkdown } from "./search-providers/format";
 import { tavilyProvider } from "./search-providers/tavily";
-import { webSearchMeta } from "./search.meta";
 
-const webSearch = (needsApproval: boolean, context: ToolContext) => {
+export const buildWebSearch = (_config: unknown, context: ToolContext) => {
   return tool({
     description:
       "Search the web for current information. Returns a markdown list of titles, URLs, and snippets. Use `web-fetch` to retrieve the full content of a specific result if needed.",
@@ -35,12 +34,5 @@ const webSearch = (needsApproval: boolean, context: ToolContext) => {
         .describe("Number of results to return (1-10). Defaults to 5."),
       query: z.string().describe("The search query."),
     }),
-    needsApproval,
   });
-};
-
-export const buildWebSearch = (config: unknown, context: ToolContext) => {
-  const { needsApproval } = webSearchMeta.configSchema.parse(config);
-
-  return webSearch(needsApproval, context);
 };

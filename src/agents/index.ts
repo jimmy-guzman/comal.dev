@@ -13,20 +13,13 @@ import { SUBAGENT_PREFIX } from "@/lib/subagent-prefix";
 import type { ToolContext } from "./tools/types";
 import type { AgentConfig } from "./types";
 
+import { configuredPermission, resolvePermission } from "./permission";
 import { sandboxToolSet } from "./sandbox";
 import { buildSubagentTool } from "./subagent";
 import { buildTool } from "./tools/build";
 import { tools as toolRegistry } from "./tools/registry";
 
 const MAX_DEPTH = 2;
-
-const stripApprovalConfig = (config: unknown): unknown => {
-  if (typeof config === "object" && config !== null && "needsApproval" in config) {
-    return { ...(config as Record<string, unknown>), needsApproval: false };
-  }
-
-  return config;
-};
 
 const buildToolsRecord = (
   rows: { config: unknown; toolId: string }[],
@@ -52,8 +45,7 @@ const buildToolsRecord = (
         continue;
       }
 
-      const rawConfig = depth > 0 ? stripApprovalConfig(row.config) : row.config;
-      const validation = def.configSchema["~standard"].validate(rawConfig);
+      const validation = def.configSchema["~standard"].validate(row.config);
 
       if (validation instanceof Promise) {
         yield* Effect.logWarning(`async config validation not supported for "${row.toolId}"`);
@@ -66,9 +58,20 @@ const buildToolsRecord = (
         yield* Effect.logWarning(
           `invalid config for "${row.toolId}", falling back to default`,
         ).pipe(Effect.annotateLogs({ issues: validation.issues }));
-        config = depth > 0 ? stripApprovalConfig(def.defaultConfig) : def.defaultConfig;
+        config = def.defaultConfig;
       } else {
         config = validation.value;
+      }
+
+      const permission = resolvePermission({
+        access: def.access,
+        configured: configuredPermission(config),
+        depth,
+      });
+
+      if (permission === "deny") {
+        yield* Effect.logDebug(`tool "${row.toolId}" filtered: permission "deny"`);
+        continue;
       }
 
       const built = buildTool(row.toolId, config, context);
@@ -78,7 +81,7 @@ const buildToolsRecord = (
         continue;
       }
 
-      result[row.toolId] = built;
+      result[row.toolId] = { ...built, needsApproval: permission === "ask" };
     }
 
     return result;

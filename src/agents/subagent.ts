@@ -34,6 +34,10 @@ const subagentStepCap = (childDepth: number) => {
   return stepCountIs(4);
 };
 
+const repeatCallNotice = (alias: string) => {
+  return `The "${alias}" sub-agent already ran with this exact instruction in this turn. Do not call it again with the same instruction. Use the result you already have, or change the instruction.`;
+};
+
 const outputSchema = z.object({
   runId: z.string(),
   status: z.enum(["running", "done"]),
@@ -94,6 +98,21 @@ export const buildSubagentTool = ({
     async *execute({ prompt }, { abortSignal, experimental_context, toolCallId }) {
       const runId = nanoid();
       const streamCtx = experimental_context as ChatStreamContext | undefined;
+
+      const callKey = `${link.alias}\n${prompt}`;
+      const priorCalls = streamCtx?.subagentCalls.get(callKey) ?? 0;
+
+      streamCtx?.subagentCalls.set(callKey, priorCalls + 1);
+
+      if (priorCalls > 0) {
+        yield {
+          runId,
+          status: "done" as const,
+          text: repeatCallNotice(link.alias),
+        };
+
+        return;
+      }
 
       const child = await appRuntime.runPromise(
         loadAgent(link.childAgentId, ownerId, { depth: childDepth, sandbox }),

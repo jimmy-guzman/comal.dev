@@ -225,8 +225,8 @@ export const AgentSubagentPicker = ({
       {value.length > 0 ? (
         <Alert>
           <AlertDescription>
-            Tools that require approval will run automatically when an agent is invoked here as a
-            sub-agent.
+            A tool set to "ask" runs automatically when its agent is invoked here as a sub-agent.
+            Sub-agents can't prompt for approval yet.
           </AlertDescription>
         </Alert>
       ) : null}

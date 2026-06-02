@@ -649,6 +649,7 @@ export async function POST(req: Request) {
     const streamContext = {
       conversationId,
       modelId: convModelId,
+      subagentCalls: new Map<string, number>(),
     } satisfies ChatStreamContext;
 
     const openrouter = yield* openrouterForUser(user.id);
