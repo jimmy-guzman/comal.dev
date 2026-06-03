@@ -6,6 +6,7 @@ import { chatErrorCopyFor } from "./errors";
 
 export interface ChatEventRow {
   eventType: ChatEventType;
+  frameId: null | string;
   messageId: null | string;
   parentToolCallId: null | string;
   payload: unknown;
@@ -452,6 +453,13 @@ export const projectMessages = (events: ChatEventRow[]): UIMessage[] => {
           type: "source-url",
           url: source.url,
         });
+        continue;
+      }
+
+      // Orchestration events carry run-stack state, not message content.
+      case "frame-finished":
+      case "frame-pushed":
+      case "run-paused": {
         continue;
       }
 

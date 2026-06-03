@@ -116,6 +116,7 @@ export class ChatStoreService extends Effect.Service<ChatStoreService>()("ChatSt
           return db
             .select({
               eventType: chatEvent.eventType,
+              frameId: chatEvent.frameId,
               messageId: chatEvent.messageId,
               parentToolCallId: chatEvent.parentToolCallId,
               payload: chatEvent.payload,
@@ -135,6 +136,7 @@ export class ChatStoreService extends Effect.Service<ChatStoreService>()("ChatSt
           return [
             {
               eventType: row.eventType as ChatEventRow["eventType"],
+              frameId: row.frameId,
               messageId: row.messageId,
               parentToolCallId: row.parentToolCallId,
               payload: row.payload,

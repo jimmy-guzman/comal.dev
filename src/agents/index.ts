@@ -1,4 +1,4 @@
-import type { Tool, ToolSet } from "ai";
+import type { ToolSet } from "ai";
 
 import { and, desc, eq } from "drizzle-orm";
 import { Effect } from "effect";
@@ -10,23 +10,17 @@ import { Credentials } from "@/lib/credentials/service";
 import { AgentNotFoundError } from "@/lib/errors";
 import { SUBAGENT_PREFIX } from "@/lib/subagent-prefix";
 
+import type { SubAgentSpec } from "./orchestrator";
 import type { ToolContext } from "./tools/types";
 import type { AgentConfig } from "./types";
 
+import { configuredPermission, resolvePermission } from "./permission";
 import { sandboxToolSet } from "./sandbox";
 import { buildSubagentTool } from "./subagent";
 import { buildTool } from "./tools/build";
 import { tools as toolRegistry } from "./tools/registry";
 
 const MAX_DEPTH = 2;
-
-const stripApprovalConfig = (config: unknown): unknown => {
-  if (typeof config === "object" && config !== null && "needsApproval" in config) {
-    return { ...(config as Record<string, unknown>), needsApproval: false };
-  }
-
-  return config;
-};
 
 const buildToolsRecord = (
   rows: { config: unknown; toolId: string }[],
@@ -52,8 +46,7 @@ const buildToolsRecord = (
         continue;
       }
 
-      const rawConfig = depth > 0 ? stripApprovalConfig(row.config) : row.config;
-      const validation = def.configSchema["~standard"].validate(rawConfig);
+      const validation = def.configSchema["~standard"].validate(row.config);
 
       if (validation instanceof Promise) {
         yield* Effect.logWarning(`async config validation not supported for "${row.toolId}"`);
@@ -66,10 +59,15 @@ const buildToolsRecord = (
         yield* Effect.logWarning(
           `invalid config for "${row.toolId}", falling back to default`,
         ).pipe(Effect.annotateLogs({ issues: validation.issues }));
-        config = depth > 0 ? stripApprovalConfig(def.defaultConfig) : def.defaultConfig;
+        config = def.defaultConfig;
       } else {
         config = validation.value;
       }
+
+      const permission = resolvePermission({
+        configured: configuredPermission(config),
+        depth,
+      });
 
       const built = buildTool(row.toolId, config, context);
 
@@ -78,19 +76,14 @@ const buildToolsRecord = (
         continue;
       }
 
-      result[row.toolId] = built;
+      result[row.toolId] = { ...built, needsApproval: permission === "ask" };
     }
 
     return result;
   });
 };
 
-const loadSubagentTools = (
-  parentId: string,
-  ownerId: string,
-  parentDepth: number,
-  sandbox: boolean,
-) => {
+const loadSubagentTools = (parentId: string, parentDepth: number) => {
   return Effect.gen(function* () {
     const db = yield* Database;
 
@@ -102,16 +95,22 @@ const loadSubagentTools = (
           childDescription: agent.description,
           childName: agent.name,
           descriptionOverride: agentSubagent.descriptionOverride,
+          permission: agentSubagent.permission,
         })
         .from(agentSubagent)
         .innerJoin(agent, eq(agent.id, agentSubagent.childAgentId))
         .where(eq(agentSubagent.parentAgentId, parentId));
     });
 
-    const result: Record<string, Tool> = {};
+    const tools: ToolSet = {};
+    const specs: SubAgentSpec[] = [];
 
     for (const row of rows) {
-      result[`${SUBAGENT_PREFIX}${row.alias}`] = buildSubagentTool({
+      const needsApproval =
+        resolvePermission({ configured: row.permission, depth: parentDepth }) === "ask";
+      const toolName = `${SUBAGENT_PREFIX}${row.alias}`;
+
+      tools[toolName] = buildSubagentTool({
         childDescription: row.childDescription ?? "",
         childName: row.childName,
         link: {
@@ -119,13 +118,13 @@ const loadSubagentTools = (
           childAgentId: row.childAgentId,
           descriptionOverride: row.descriptionOverride,
         },
-        ownerId,
-        parentDepth,
-        sandbox,
+        needsApproval,
       });
+
+      specs.push({ childAgentId: row.childAgentId, needsApproval, toolName });
     }
 
-    return result;
+    return { specs, tools };
   });
 };
 
@@ -196,18 +195,19 @@ export const loadAgent = (agentId: string, userId: string, options: LoadAgentOpt
     };
     const toolsRecord = yield* buildToolsRecord(toolRows, depth, toolContext, connectedProviders);
 
-    const subagentTools =
+    const subagents =
       depth < MAX_DEPTH
-        ? yield* loadSubagentTools(agentId, userId, depth, sandbox)
-        : ({} satisfies ToolSet);
+        ? yield* loadSubagentTools(agentId, depth)
+        : { specs: [], tools: {} satisfies ToolSet };
 
-    const tools = { ...toolsRecord, ...subagentTools };
+    const tools = { ...toolsRecord, ...subagents.tools };
 
     return {
       defaultModelId: row.defaultModelId,
       description: row.description ?? "",
       id: row.id,
       name: row.name,
+      subAgents: subagents.specs,
       systemPrompt: row.systemPrompt,
       tools: sandbox ? sandboxToolSet(tools) : tools,
       versionId: versionRows.at(0)?.id ?? null,

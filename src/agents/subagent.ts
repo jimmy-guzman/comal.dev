@@ -1,17 +1,7 @@
-import type { Tool, UIMessage } from "ai";
+import type { Tool } from "ai";
 
-import { readUIMessageStream, stepCountIs, tool, ToolLoopAgent } from "ai";
-import { Effect } from "effect";
-import { nanoid } from "nanoid";
+import { tool } from "ai";
 import { z } from "zod";
-
-import type { ChatStreamContext } from "@/lib/chat/stream-context";
-
-import { appRuntime } from "@/db/runtime";
-import { persistChatStream } from "@/lib/chat/persist-stream";
-import { openrouterForUser } from "@/lib/openrouter";
-
-import { loadAgent } from "./index";
 
 interface SubagentLink {
   alias: string;
@@ -23,25 +13,15 @@ interface BuildSubagentToolArgs {
   childDescription: string;
   childName: string;
   link: SubagentLink;
-  ownerId: string;
-  parentDepth: number;
-  sandbox: boolean;
+  needsApproval: boolean;
 }
-
-const subagentStepCap = (childDepth: number) => {
-  if (childDepth >= 2) return stepCountIs(2);
-
-  return stepCountIs(4);
-};
-
-const outputSchema = z.object({
-  runId: z.string(),
-  status: z.enum(["running", "done"]),
-  text: z.string().optional(),
-});
 
 const inputSchema = z.object({
   prompt: z.string().min(1).describe("The instruction for the sub-agent to carry out."),
+});
+
+const outputSchema = z.object({
+  text: z.string().describe("The sub-agent's final answer."),
 });
 
 const buildDescription = (args: {
@@ -59,107 +39,26 @@ const buildDescription = (args: {
   return base.length > 0 ? base : fallback;
 };
 
-const lastAssistantText = (messages: UIMessage[]) => {
-  const reversed = messages.toReversed();
-
-  for (const message of reversed) {
-    if (message.role !== "assistant") continue;
-
-    const text = message.parts
-      .flatMap((part) => (part.type === "text" ? [part.text] : []))
-      .join("");
-
-    if (text.trim().length > 0) return text;
-  }
-
-  return "";
-};
-
+/**
+ * A sub-agent is an execute-less tool: it has no `execute`, so when the model
+ * calls it `streamText` stops the loop and yields the call to the orchestrator,
+ * which runs the child agent as its own frame and injects the result. `needsApproval`
+ * gates the delegation (the parent pauses for the human before the sub-agent runs).
+ */
 export const buildSubagentTool = ({
   childDescription,
   childName,
   link,
-  ownerId,
-  parentDepth,
-  sandbox,
+  needsApproval,
 }: BuildSubagentToolArgs): Tool => {
-  const childDepth = parentDepth + 1;
-
   return tool({
     description: buildDescription({
       childDescription,
       childName,
       override: link.descriptionOverride,
     }),
-    async *execute({ prompt }, { abortSignal, experimental_context, toolCallId }) {
-      const runId = nanoid();
-      const streamCtx = experimental_context as ChatStreamContext | undefined;
-
-      const child = await appRuntime.runPromise(
-        loadAgent(link.childAgentId, ownerId, { depth: childDepth, sandbox }),
-      );
-
-      const openrouter = await appRuntime.runPromise(openrouterForUser(ownerId));
-
-      const agent = new ToolLoopAgent({
-        instructions: child.systemPrompt,
-        model: openrouter(child.defaultModelId),
-        stopWhen: subagentStepCap(childDepth),
-        tools: child.tools,
-      });
-
-      const result = await agent.stream({
-        abortSignal,
-        prompt,
-      });
-
-      const childMessageId = nanoid();
-
-      const persistPromise = streamCtx
-        ? persistChatStream({
-            conversationId: streamCtx.conversationId,
-            fullStream: result.fullStream,
-            messageId: childMessageId,
-            modelId: child.defaultModelId,
-            onEventError: (error) => {
-              void appRuntime.runPromise(
-                Effect.logError("subagent persistChatStream event error", error),
-              );
-            },
-            parentToolCallId: toolCallId,
-          })
-        : null;
-
-      const messageMap = new Map<string, UIMessage>();
-
-      for await (const message of readUIMessageStream({
-        stream: result.toUIMessageStream(),
-      })) {
-        messageMap.set(message.id, message);
-
-        yield {
-          messages: [...messageMap.values()],
-          runId,
-          status: "running" as const,
-        };
-      }
-
-      await persistPromise;
-
-      const lastMessages = [...messageMap.values()];
-
-      yield {
-        runId,
-        status: "done" as const,
-        text: lastAssistantText(lastMessages),
-      };
-    },
     inputSchema,
-    toModelOutput: ({ output }) => {
-      const parsed = outputSchema.safeParse(output);
-      const text = parsed.success && parsed.data.status === "done" ? (parsed.data.text ?? "") : "";
-
-      return { type: "content", value: [{ text, type: "text" }] };
-    },
+    needsApproval,
+    outputSchema,
   });
 };

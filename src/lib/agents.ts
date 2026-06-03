@@ -2,6 +2,7 @@ import { and, desc, eq, getTableColumns, inArray, notInArray } from "drizzle-orm
 import { Effect } from "effect";
 import { nanoid } from "nanoid";
 
+import type { Permission } from "@/agents/tools/meta";
 import type { Scorer, ToolCallAssertion } from "@/lib/eval-input-schema";
 
 import { agent, agentSubagent, agentTool, agentVersion } from "@/db/schemas/agent-schema";
@@ -25,6 +26,7 @@ interface AgentSubAgentInput {
   alias: string;
   childAgentId: string;
   descriptionOverride?: string;
+  permission: Permission;
 }
 
 interface AgentEvalInput {
@@ -54,8 +56,8 @@ const buildVersionTools = (tools: AgentToolInput[]) => {
 };
 
 const buildVersionSubAgents = (subAgents: AgentSubAgentInput[]) => {
-  return subAgents.map(({ alias, childAgentId, descriptionOverride }) => {
-    return { alias, childAgentId, descriptionOverride: descriptionOverride ?? null };
+  return subAgents.map(({ alias, childAgentId, descriptionOverride, permission }) => {
+    return { alias, childAgentId, descriptionOverride: descriptionOverride ?? null, permission };
   });
 };
 
@@ -139,6 +141,7 @@ export class AgentService extends Effect.Service<AgentService>()("AgentService",
                 alias: agentSubagent.alias,
                 childAgentId: agentSubagent.childAgentId,
                 descriptionOverride: agentSubagent.descriptionOverride,
+                permission: agentSubagent.permission,
               })
               .from(agentSubagent)
               .where(eq(agentSubagent.parentAgentId, agentId));
@@ -237,6 +240,7 @@ export class AgentService extends Effect.Service<AgentService>()("AgentService",
                   childAgentId: subAgent.childAgentId,
                   descriptionOverride: subAgent.descriptionOverride,
                   parentAgentId: id,
+                  permission: subAgent.permission,
                 };
               }),
             );
@@ -305,6 +309,7 @@ export class AgentService extends Effect.Service<AgentService>()("AgentService",
               alias: agentSubagent.alias,
               childAgentId: agentSubagent.childAgentId,
               descriptionOverride: agentSubagent.descriptionOverride,
+              permission: agentSubagent.permission,
             })
             .from(agentSubagent)
             .where(eq(agentSubagent.parentAgentId, agentId));
@@ -401,6 +406,7 @@ export class AgentService extends Effect.Service<AgentService>()("AgentService",
                   childAgentId: subAgent.childAgentId,
                   descriptionOverride: subAgent.descriptionOverride,
                   parentAgentId: agentId,
+                  permission: subAgent.permission,
                 };
               }),
             );

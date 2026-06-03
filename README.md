@@ -12,8 +12,8 @@ An open source web app for building private, runtime-defined AI agents. The syst
 - **Curated model picker** spanning frontier and low-cost models via OpenRouter, each tagged with a relative cost label. Pick a different model per conversation without changing the agent.
 - **Anonymous by default, GitHub sign-in for persistence.** Every visitor gets an anonymous session with full feature access; sign in with GitHub when you want conversations and agents to follow you across devices.
 - **Streaming chat.** Markdown, code, math, and mermaid render as the stream arrives. The composer accepts file uploads, pasted images, and one-click screenshot capture.
-- **Approval-gated tools.** Mark a tool as needing approval and it pauses mid-turn for one-click approve or deny. Sub-agent tools always run without approval gates so delegation doesn't stall.
-- **Sub-agents.** Designate other agents you own as sub-agent tools. Up to three tiers of delegation (root, child, grandchild). Inner traces are persisted and rendered as collapsible transcripts on reload.
+- **Tool permissions.** Each tool, and each sub-agent, is `allow` or `ask`. `ask` pauses the turn for a one-click human approval before the tool runs; a denied request keeps it from running. Set a sub-agent to `ask` and the parent stops for approval before it delegates. A guard also stops a parent from re-delegating the same instruction in a loop.
+- **Sub-agents.** Designate other agents you own as sub-agent tools, each with its own `allow`/`ask` delegation gate. Up to three tiers of delegation (root, child, grandchild). Inner traces are persisted and rendered as collapsible transcripts on reload.
 - **Version history.** Every config change snapshots the agent. Diff any two versions field-by-field and revert to any previous snapshot.
 - **Export agent config** as a self-contained JSON file (model, system prompt, tools, sub-agents inlined recursively, evals).
 - **Evals.** Attach test cases to an agent and score how it responds.

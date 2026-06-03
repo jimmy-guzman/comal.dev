@@ -57,6 +57,7 @@ export const chatEvent = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     endedAt: timestamp("ended_at", { withTimezone: true }),
     eventType: text("event_type").notNull(),
+    frameId: text("frame_id"),
     messageId: text("message_id"),
     modelId: text("model_id"),
     parentToolCallId: text("parent_tool_call_id"),

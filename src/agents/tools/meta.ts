@@ -43,11 +43,15 @@ export const noConfigSchema = z.object({}).strict();
 
 export type NoConfigShape = (typeof noConfigSchema)["shape"];
 
-export const approvalConfigSchema = z.object({
-  needsApproval: z
-    .boolean()
-    .default(false)
-    .describe("Ask before each call. Recommended for tools that fetch external content."),
+export const permissions = ["allow", "ask"] as const;
+
+export type Permission = (typeof permissions)[number];
+
+export const permissionConfigSchema = z.object({
+  permission: z
+    .enum(permissions)
+    .default("allow")
+    .describe("allow runs without asking; ask prompts the user for approval before each call."),
 });
 
-export type ApprovalConfigShape = (typeof approvalConfigSchema)["shape"];
+export type PermissionConfigShape = (typeof permissionConfigSchema)["shape"];

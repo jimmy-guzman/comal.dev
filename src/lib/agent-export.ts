@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 
+import type { Permission } from "@/agents/tools/meta";
 import type { Database } from "@/db/service";
 import type { AgentNotFoundError, DatabaseError } from "@/lib/errors";
 
@@ -28,6 +29,7 @@ interface AgentExportSubAgent {
   alias: string;
   child: AgentExportCycleStub | AgentExportNode;
   descriptionOverride?: string;
+  permission: Permission;
 }
 
 export interface AgentExportNode {
@@ -72,6 +74,7 @@ export const walkAgentGraph = (
       return {
         alias: subAgent.alias,
         child: { cycle: true, id: subAgent.childAgentId, name: ancestorName },
+        permission: subAgent.permission,
         ...(subAgent.descriptionOverride === null
           ? {}
           : { descriptionOverride: subAgent.descriptionOverride }),
@@ -81,6 +84,7 @@ export const walkAgentGraph = (
     return {
       alias: subAgent.alias,
       child: walkAgentGraph(subAgent.childAgentId, fetched, nextAncestors),
+      permission: subAgent.permission,
       ...(subAgent.descriptionOverride === null
         ? {}
         : { descriptionOverride: subAgent.descriptionOverride }),

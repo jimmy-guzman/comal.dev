@@ -19,6 +19,7 @@ interface AppendChatEventArgs {
   conversationId: string;
   costMicrodollars?: null | number;
   event: ChatEventInput;
+  frameId?: null | string;
   modelId: null | string;
   parentToolCallId?: null | string;
 }
@@ -70,6 +71,7 @@ export class ChatPersistService extends Effect.Service<ChatPersistService>()("Ch
           costMicrodollars: args.costMicrodollars ?? null,
           endedAt: args.event.endedAt,
           eventType: args.event.eventType,
+          frameId: args.frameId ?? null,
           messageId: args.event.messageId,
           modelId: args.modelId,
           parentToolCallId: args.parentToolCallId ?? null,
@@ -150,6 +152,7 @@ export class ChatPersistService extends Effect.Service<ChatPersistService>()("Ch
 
 interface PersistStreamArgs {
   conversationId: string;
+  frameId?: null | string;
   fullStream: AsyncIterable<TextStreamPart<ToolSet>>;
   messageId: string;
   modelId: null | string;
@@ -208,6 +211,7 @@ export const persistChatStream = async (args: PersistStreamArgs): Promise<Persis
           conversationId: args.conversationId,
           costMicrodollars,
           event,
+          frameId: args.frameId,
           modelId: args.modelId,
           parentToolCallId: args.parentToolCallId,
         }),

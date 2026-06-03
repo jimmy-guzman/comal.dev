@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { permissions } from "@/agents/tools/meta";
 import { tools } from "@/agents/tools/registry";
 import { MODEL_IDS } from "@/config/models";
 import { evalEntrySchema } from "@/lib/eval-input-schema";
@@ -15,6 +16,7 @@ const subAgentEntrySchema = z.object({
   alias: aliasSchema,
   childAgentId: z.string().min(1),
   descriptionOverride: z.string().trim().max(1024).optional(),
+  permission: z.enum(permissions).default("allow"),
 });
 
 const toolEntrySchema = z

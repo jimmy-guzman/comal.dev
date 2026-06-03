@@ -45,7 +45,7 @@ describe("walkAgentGraph", () => {
           id: "a",
           name: "Alpha",
           systemPrompt: "You are Alpha.",
-          tools: [{ config: { needsApproval: false }, toolId: "web.fetch" }],
+          tools: [{ config: { permission: "allow" }, toolId: "web.fetch" }],
         }),
       ],
     ]);
@@ -59,7 +59,7 @@ describe("walkAgentGraph", () => {
       subAgents: [],
       suggestions: [],
       systemPrompt: "You are Alpha.",
-      tools: [{ config: { needsApproval: false }, toolId: "web.fetch" }],
+      tools: [{ config: { permission: "allow" }, toolId: "web.fetch" }],
     });
   });
 
@@ -137,7 +137,12 @@ describe("walkAgentGraph", () => {
           id: "parent",
           name: "Parent",
           subAgents: [
-            { alias: "helper", childAgentId: "child", descriptionOverride: "do the thing" },
+            {
+              alias: "helper",
+              childAgentId: "child",
+              descriptionOverride: "do the thing",
+              permission: "allow",
+            },
           ],
         }),
       ],
@@ -165,7 +170,14 @@ describe("walkAgentGraph", () => {
         makeFetched({
           id: "parent",
           name: "Parent",
-          subAgents: [{ alias: "helper", childAgentId: "child", descriptionOverride: null }],
+          subAgents: [
+            {
+              alias: "helper",
+              childAgentId: "child",
+              descriptionOverride: null,
+              permission: "allow",
+            },
+          ],
         }),
       ],
     ]);
@@ -184,7 +196,9 @@ describe("walkAgentGraph", () => {
         makeFetched({
           id: "a",
           name: "Alpha",
-          subAgents: [{ alias: "to-b", childAgentId: "b", descriptionOverride: null }],
+          subAgents: [
+            { alias: "to-b", childAgentId: "b", descriptionOverride: null, permission: "allow" },
+          ],
         }),
       ],
       [
@@ -192,7 +206,14 @@ describe("walkAgentGraph", () => {
         makeFetched({
           id: "b",
           name: "Beta",
-          subAgents: [{ alias: "back-to-a", childAgentId: "a", descriptionOverride: null }],
+          subAgents: [
+            {
+              alias: "back-to-a",
+              childAgentId: "a",
+              descriptionOverride: null,
+              permission: "allow",
+            },
+          ],
         }),
       ],
     ]);

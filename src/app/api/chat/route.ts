@@ -1,5 +1,3 @@
-import type { InferUIMessageChunk } from "ai";
-
 import {
   convertToModelMessages,
   createUIMessageStream,
@@ -9,11 +7,8 @@ import {
   generateText,
   isToolUIPart,
   safeValidateUIMessages,
-  stepCountIs,
-  streamText,
 } from "ai";
 import { Effect, Logger, Schema } from "effect";
-import { nanoid } from "nanoid";
 import { revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import { after } from "next/server";
@@ -22,7 +17,6 @@ import { z } from "zod";
 import type { Database } from "@/db/service";
 import type { AppUIMessage } from "@/lib/app-ui-message";
 import type { ChatEventRow } from "@/lib/chat/projector";
-import type { ChatStreamContext } from "@/lib/chat/stream-context";
 import type { Credentials } from "@/lib/credentials/service";
 import type {
   AgentNotFoundError,
@@ -33,11 +27,12 @@ import type {
 } from "@/lib/errors";
 
 import { loadAgent } from "@/agents";
+import { runConversation } from "@/agents/run-conversation";
 import { appRuntime } from "@/db/runtime";
 import { Auth, AuthLive } from "@/lib/auth-context";
 import { ChatService } from "@/lib/chat";
 import { chatErrorCopyFor, classifyChatError } from "@/lib/chat/errors";
-import { ChatPersistService, persistChatStream } from "@/lib/chat/persist-stream";
+import { ChatPersistService } from "@/lib/chat/persist-stream";
 import { ChatStoreService } from "@/lib/chat/store";
 import {
   LLMError,
@@ -46,7 +41,7 @@ import {
   ValidationError,
 } from "@/lib/errors";
 import { DEFAULT_MEMORY_THRESHOLD, DEFAULT_MEMORY_TOP_K, MemoryService } from "@/lib/memory";
-import { openrouterForUser, platformOpenrouter } from "@/lib/openrouter";
+import { platformOpenrouter } from "@/lib/openrouter";
 import {
   chatLimiter,
   chatLimiterAnon,
@@ -643,45 +638,15 @@ export async function POST(req: Request) {
       ? `${baseSystemPrompt}\n\n${memoryLookup.block}`
       : baseSystemPrompt;
 
-    const lastMessage = validation.data.at(-1);
-    const assistantMessageId = lastMessage?.role === "assistant" ? lastMessage.id : nanoid();
-
-    const streamContext = {
-      conversationId,
-      modelId: convModelId,
-    } satisfies ChatStreamContext;
-
-    const openrouter = yield* openrouterForUser(user.id);
-
-    const result = streamText({
-      experimental_context: streamContext,
-      messages: modelMessages,
-      model: openrouter(convModelId),
-      onError: ({ error }) => {
-        logError("streamText error", error);
-      },
-      stopWhen: stepCountIs(8),
-      system: systemPrompt,
-      tools: agent.tools,
-    });
+    let turnCostMicrodollars = 0;
 
     after(async () => {
       try {
-        const { costMicrodollars } = await persistChatStream({
-          conversationId,
-          fullStream: result.fullStream,
-          messageId: assistantMessageId,
-          modelId: convModelId,
-          onEventError: (error, event) => {
-            logError(`persistChatStream event error (${event.eventType})`, error);
-          },
-        });
-
-        if (costMicrodollars !== null && costMicrodollars > 0) {
-          await recordSpend(user.id, costMicrodollars);
+        if (turnCostMicrodollars > 0) {
+          await recordSpend(user.id, turnCostMicrodollars);
         }
       } catch (error) {
-        logError("after() persistence failed", error);
+        logError("recordSpend failed", error);
       }
 
       try {
@@ -708,11 +673,11 @@ export async function POST(req: Request) {
           });
         }
 
-        const resolvedToolInputs = new Set<string>();
-
-        const uiMessageStream = result
-          .toUIMessageStream({
-            onError: (error) => {
+        try {
+          const outcome = await runConversation({
+            conversationId,
+            messages: modelMessages,
+            onStreamError: (error) => {
               logError("UI message stream error", error);
 
               const info = classifyChatError(error);
@@ -726,32 +691,21 @@ export async function POST(req: Request) {
               });
             },
             originalMessages: validation.data,
-          })
-          .pipeThrough(
-            new TransformStream<
-              InferUIMessageChunk<AppUIMessage>,
-              InferUIMessageChunk<AppUIMessage>
-            >({
-              transform(chunk, controller) {
-                if (chunk.type === "tool-input-delta" && resolvedToolInputs.has(chunk.toolCallId)) {
-                  return;
-                }
+            ownerId: user.id,
+            rootAgent: agent,
+            rootModelId: convModelId,
+            rootSystemPrompt: systemPrompt,
+            sandbox: false,
+            writer,
+          });
 
-                if (chunk.type === "tool-input-available") {
-                  resolvedToolInputs.add(chunk.toolCallId);
-                }
-
-                controller.enqueue(chunk);
-              },
-            }),
-          );
-
-        writer.merge(uiMessageStream);
+          turnCostMicrodollars = outcome.costMicrodollars;
+        } catch (error) {
+          logError("runConversation failed", error);
+        }
 
         if (isFirstTurn && userMessage) {
           try {
-            await result.finishReason;
-
             const userText = stringifyText(userMessage.parts).slice(0, 500);
             const title = await appRuntime.runPromise(
               generateTitleEffect(conversationId, convModelId, userText, user.id).pipe(
