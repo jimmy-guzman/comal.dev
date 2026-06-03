@@ -90,3 +90,118 @@ export const subagentCallsFromContent = (
 export const subagentToolNames = (tools: ToolSet): string[] => {
   return Object.keys(tools).filter((name) => isSubagentToolName(name));
 };
+
+interface SubAgentSpec {
+  childAgentId: string;
+  needsApproval: boolean;
+  toolName: string;
+}
+
+export interface LoadedFrame {
+  modelId: string;
+  stepCap: number;
+  subAgents: SubAgentSpec[];
+  systemPrompt: string;
+  tools: ToolSet;
+}
+
+export interface StepOutcome {
+  responseMessages: ModelMessage[];
+  text: string;
+  toolCalls: { input?: unknown; toolCallId: string; toolName: string }[];
+  toolResults: { toolCallId: string }[];
+}
+
+/**
+ * Runs one model step for a frame: the parent/child `messages` go to the model,
+ * and we get back the assistant turn (response messages, text, the tool calls and
+ * which of them already have results). The route binds this to `streamText`; tests
+ * bind a stub so the orchestration logic is exercised without a real model.
+ */
+export type RunStep = (input: {
+  frame: LoadedFrame;
+  frameId: null | string;
+  messages: ModelMessage[];
+  parentToolCallId: null | string;
+}) => Promise<StepOutcome>;
+
+type LoadFrame = (childAgentId: string, depth: number) => Promise<LoadedFrame>;
+
+export interface RunFrameContext {
+  loadFrame: LoadFrame;
+  onSubagentResult?: (toolCallId: string, text: string) => void;
+  runStep: RunStep;
+}
+
+interface RunFrameArgs {
+  depth: number;
+  frame: LoadedFrame;
+  frameId: null | string;
+  messages: ModelMessage[];
+  parentToolCallId: null | string;
+}
+
+const promptFromInput = (input: unknown): string => {
+  if (typeof input !== "object" || input === null || !("prompt" in input)) return "";
+
+  const { prompt } = input;
+
+  return typeof prompt === "string" ? prompt : "";
+};
+
+/**
+ * Drives one agent frame to completion. Sub-agent calls are execute-less, so a
+ * step that produces one returns it without a result; we run the child frame
+ * (recursively, to any depth), inject the child's text as the tool-result, and
+ * re-run the parent until it finishes with no pending sub-agent calls.
+ */
+export const runFrame = async (
+  ctx: RunFrameContext,
+  args: RunFrameArgs,
+): Promise<{ text: string }> => {
+  let messages = [...args.messages];
+  let lastText = "";
+
+  for (;;) {
+    const outcome = await ctx.runStep({
+      frame: args.frame,
+      frameId: args.frameId,
+      messages,
+      parentToolCallId: args.parentToolCallId,
+    });
+
+    if (outcome.text.length > 0) lastText = outcome.text;
+
+    messages = [...messages, ...outcome.responseMessages];
+
+    const resolved = new Set(
+      outcome.toolResults.map((result) => result.toolCallId),
+    );
+    const pending = pendingSubagentCalls(outcome.toolCalls, resolved);
+
+    if (pending.length === 0) return { text: lastText };
+
+    for (const call of pending) {
+      const spec = args.frame.subAgents.find((entry) => {
+        return entry.toolName === call.toolName;
+      });
+
+      if (!spec) {
+        messages = [...messages, subagentResultMessage(call, "")];
+        continue;
+      }
+
+      const childFrame = await ctx.loadFrame(spec.childAgentId, args.depth + 1);
+      const child = await runFrame(ctx, {
+        depth: args.depth + 1,
+        frame: childFrame,
+        frameId: call.toolCallId,
+        messages: [{ content: promptFromInput(call.input), role: "user" }],
+        parentToolCallId: call.toolCallId,
+      });
+
+      ctx.onSubagentResult?.(call.toolCallId, child.text);
+      messages = [...messages, subagentResultMessage(call, child.text)];
+    }
+  }
+};
