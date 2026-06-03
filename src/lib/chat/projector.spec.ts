@@ -6,6 +6,7 @@ import { projectMessages } from "./projector";
 
 const event = (overrides: Partial<ChatEventRow> & Pick<ChatEventRow, "eventType" | "payload">) => {
   return {
+    frameId: null,
     messageId: "msg-1",
     parentToolCallId: null,
     role: "assistant",
@@ -17,6 +18,39 @@ const event = (overrides: Partial<ChatEventRow> & Pick<ChatEventRow, "eventType"
 describe("projectMessages", () => {
   it("should return empty array for no events", () => {
     expect(projectMessages([])).toStrictEqual([]);
+  });
+
+  it("should ignore orchestration events (they carry no message content)", () => {
+    const result = projectMessages([
+      event({
+        eventType: "frame-pushed",
+        payload: {
+          alias: "researcher",
+          childAgentId: "a2",
+          childModelId: "m",
+          depth: 1,
+          frameId: "f1",
+          parentFrameId: null,
+          prompt: "go",
+          toolCallId: "c1",
+        },
+        sequence: 1,
+      }),
+      event({
+        eventType: "run-paused",
+        payload: {
+          frameId: "f1",
+          innerApprovalId: "a",
+          innerToolCallId: "c2",
+          innerToolName: "web-search",
+          kind: "inner-tool",
+          surfacedApprovalId: "s",
+        },
+        sequence: 2,
+      }),
+    ]);
+
+    expect(result).toStrictEqual([]);
   });
 
   it("should project a user message", () => {

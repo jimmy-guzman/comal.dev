@@ -102,6 +102,33 @@ const turnErrorPayloadSchema = z.object({
   statusCode: z.number().int().optional(),
 });
 
+const framePushedPayloadSchema = z.object({
+  alias: z.string(),
+  childAgentId: z.string(),
+  childModelId: z.string(),
+  depth: z.number().int(),
+  frameId: z.string(),
+  parentFrameId: z.string().nullable(),
+  prompt: z.string(),
+  toolCallId: z.string(),
+});
+
+const frameFinishedPayloadSchema = z.object({
+  frameId: z.string(),
+  resultText: z.string(),
+  status: z.enum(["done", "denied", "error"]),
+  toolCallId: z.string(),
+});
+
+const runPausedPayloadSchema = z.object({
+  frameId: z.string(),
+  innerApprovalId: z.string(),
+  innerToolCallId: z.string(),
+  innerToolName: z.string(),
+  kind: z.enum(["delegation", "inner-tool"]),
+  surfacedApprovalId: z.string(),
+});
+
 const memoryInjectedPayloadSchema = z.object({
   hits: z.array(
     z.object({
@@ -117,8 +144,11 @@ const EVENT_PAYLOAD_SCHEMAS = {
   "assistant-turn-finish": assistantTurnFinishPayloadSchema,
   "assistant-turn-start": assistantTurnStartPayloadSchema,
   file: filePayloadSchema,
+  "frame-finished": frameFinishedPayloadSchema,
+  "frame-pushed": framePushedPayloadSchema,
   "memory-injected": memoryInjectedPayloadSchema,
   "reasoning-segment": reasoningSegmentPayloadSchema,
+  "run-paused": runPausedPayloadSchema,
   "source-url": sourceUrlPayloadSchema,
   "step-boundary": stepBoundaryPayloadSchema,
   "text-segment": textSegmentPayloadSchema,
