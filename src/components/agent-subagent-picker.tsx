@@ -42,7 +42,6 @@ interface SubAgentSelection {
 const PERMISSION_LABELS: Record<Permission, string> = {
   allow: "allow (run without asking)",
   ask: "ask (approve before running)",
-  deny: "deny (block)",
 };
 
 interface Props {
@@ -180,7 +179,7 @@ const SubAgentRow = ({
         <Field>
           <FieldLabel className="text-xs">permission</FieldLabel>
           <FieldDescription className="text-xs">
-            ask prompts you to approve before the parent runs this sub-agent. deny blocks it.
+            ask prompts you to approve before the parent runs this sub-agent.
           </FieldDescription>
           <Select
             disabled={readOnly}
@@ -193,7 +192,7 @@ const SubAgentRow = ({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {(["allow", "ask", "deny"] as const).map((option) => {
+              {(["allow", "ask"] as const).map((option) => {
                 return (
                   <SelectItem key={option} value={option}>
                     {PERMISSION_LABELS[option]}

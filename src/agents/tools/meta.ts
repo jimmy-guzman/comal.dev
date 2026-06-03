@@ -43,7 +43,7 @@ export const noConfigSchema = z.object({}).strict();
 
 export type NoConfigShape = (typeof noConfigSchema)["shape"];
 
-export const permissions = ["allow", "ask", "deny"] as const;
+export const permissions = ["allow", "ask"] as const;
 
 export type Permission = (typeof permissions)[number];
 
@@ -51,9 +51,7 @@ export const permissionConfigSchema = z.object({
   permission: z
     .enum(permissions)
     .default("allow")
-    .describe(
-      "allow runs without asking; ask prompts before each call; deny blocks the tool entirely.",
-    ),
+    .describe("allow runs without asking; ask prompts the user for approval before each call."),
 });
 
 export type PermissionConfigShape = (typeof permissionConfigSchema)["shape"];

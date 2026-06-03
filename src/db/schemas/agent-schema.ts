@@ -79,10 +79,7 @@ export const agentSubagent = pgTable(
       unique("agent_subagent_parent_alias_unique").on(table.parentAgentId, table.alias),
       index("agent_subagent_child_idx").on(table.childAgentId),
       check("agent_subagent_no_self", sql`${table.parentAgentId} <> ${table.childAgentId}`),
-      check(
-        "agent_subagent_permission_valid",
-        sql`${table.permission} in ('allow', 'ask', 'deny')`,
-      ),
+      check("agent_subagent_permission_valid", sql`${table.permission} in ('allow', 'ask')`),
     ];
   },
 );

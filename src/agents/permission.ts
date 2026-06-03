@@ -1,14 +1,10 @@
-import type { Permission, ToolMetadata } from "./tools/meta";
+import type { Permission } from "./tools/meta";
 
 import { permissions } from "./tools/meta";
 
-type AgentMode = "ask" | "auto" | "plan";
-
 interface ResolvePermissionArgs {
-  access: ToolMetadata["access"];
   configured: Permission | undefined;
   depth: number;
-  mode?: AgentMode;
 }
 
 const isPermission = (value: unknown): value is Permission => {
@@ -26,27 +22,15 @@ export const configuredPermission = (config: unknown): Permission | undefined =>
 };
 
 /**
- * Resolves the effective gate for a tool at load time. The only place approval
- * precedence lives: deny wins, then mode tightens or loosens, then the
- * sub-agent rule, then the configured value.
+ * Resolves the effective gate for a tool at load time.
+ *
+ * `ask` means the human approves before the tool runs. Until the run is a single
+ * resumable loop (sub-agents are still opaque, so a deep `ask` can't reach the
+ * human), a sub-agent's `ask` resolves to `allow`. This interim rule is removed
+ * once the resumable orchestrator lands.
  */
-export const resolvePermission = ({
-  access,
-  configured,
-  depth,
-  mode,
-}: ResolvePermissionArgs): Permission => {
+export const resolvePermission = ({ configured, depth }: ResolvePermissionArgs): Permission => {
   const base = configured ?? "allow";
 
-  if (mode === "plan" && access !== "read") return "deny";
-
-  if (base === "deny") return "deny";
-
-  if (mode === "auto" && base === "ask") return "allow";
-
-  // Sub-agents have no human to answer an approval prompt yet. Until ask bubbles
-  // up to the top-level human, a sub-agent's ask resolves to allow.
-  if (depth > 0 && base === "ask") return "allow";
-
-  return base;
+  return depth > 0 && base === "ask" ? "allow" : base;
 };

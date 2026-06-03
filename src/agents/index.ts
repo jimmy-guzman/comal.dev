@@ -64,15 +64,9 @@ const buildToolsRecord = (
       }
 
       const permission = resolvePermission({
-        access: def.access,
         configured: configuredPermission(config),
         depth,
       });
-
-      if (permission === "deny") {
-        yield* Effect.logDebug(`tool "${row.toolId}" filtered: permission "deny"`);
-        continue;
-      }
 
       const built = buildTool(row.toolId, config, context);
 
@@ -116,15 +110,9 @@ const loadSubagentTools = (
 
     for (const row of rows) {
       const permission = resolvePermission({
-        access: "write",
         configured: row.permission,
         depth: parentDepth,
       });
-
-      if (permission === "deny") {
-        yield* Effect.logDebug(`sub-agent "${row.alias}" filtered: permission "deny"`);
-        continue;
-      }
 
       result[`${SUBAGENT_PREFIX}${row.alias}`] = buildSubagentTool({
         childDescription: row.childDescription ?? "",

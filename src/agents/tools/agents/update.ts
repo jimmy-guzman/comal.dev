@@ -40,7 +40,7 @@ const subAgentSchema = z.object({
     .enum(permissions)
     .default("allow")
     .describe(
-      "Delegation gate: allow runs the sub-agent without asking, ask prompts the user before running it, deny blocks it.",
+      "Delegation gate: allow runs the sub-agent without asking, ask prompts the user for approval before running it.",
     ),
 });
 
