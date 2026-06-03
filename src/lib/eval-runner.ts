@@ -1,9 +1,7 @@
-import { stepCountIs, streamText } from "ai";
 import { Cause, Effect, Exit, Option } from "effect";
 import { Semaphore } from "es-toolkit";
 import { nanoid } from "nanoid";
 
-import type { ChatStreamContext } from "@/lib/chat/stream-context";
 import type {
   AgentNotFoundError as AgentNotFoundErrorType,
   DatabaseError,
@@ -12,16 +10,15 @@ import type {
 import type { EvalRunTrial } from "@/lib/evals";
 
 import { loadAgent } from "@/agents";
+import { runConversation } from "@/agents/run-conversation";
 import { appRuntime } from "@/db/runtime";
 import { AgentService } from "@/lib/agents";
 import { ChatService } from "@/lib/chat";
-import { persistChatStream } from "@/lib/chat/persist-stream";
 import { ChatStoreService } from "@/lib/chat/store";
 import { AgentNotFoundError, LLMError, ValidationError } from "@/lib/errors";
 import { toolCallAssertionSchema } from "@/lib/eval-input-schema";
 import { isStringScorer, scoreEval, scoreEvalLLM, scoreToolCall } from "@/lib/eval-scorer";
 import { EvalService } from "@/lib/evals";
-import { openrouterForUser } from "@/lib/openrouter";
 
 const MAX_OUTPUT_TOKENS = 2048;
 
@@ -62,8 +59,6 @@ export class EvalRunnerService extends Effect.Service<EvalRunnerService>()("Eval
           },
         });
 
-        const openrouter = yield* openrouterForUser(userId);
-
         const output = yield* Effect.tryPromise({
           catch: (cause) => {
             return new LLMError({
@@ -72,42 +67,18 @@ export class EvalRunnerService extends Effect.Service<EvalRunnerService>()("Eval
             });
           },
           try: async () => {
-            const streamContext = {
+            const { text } = await runConversation({
               conversationId,
-              modelId: agentConfig.defaultModelId,
-              subagentCalls: new Map<string, number>(),
-            } satisfies ChatStreamContext;
-
-            const result = streamText({
-              experimental_context: streamContext,
               maxOutputTokens: MAX_OUTPUT_TOKENS,
               messages: [{ content: evalRow.input, role: "user" }],
-              model: openrouter(agentConfig.defaultModelId),
-              onError: ({ error }) => {
-                void appRuntime.runPromise(Effect.logError("eval streamText error", error));
-              },
-              stopWhen: stepCountIs(8),
-              system: agentConfig.systemPrompt,
-              tools: agentConfig.tools,
+              ownerId: userId,
+              rootAgent: agentConfig,
+              rootModelId: agentConfig.defaultModelId,
+              rootSystemPrompt: agentConfig.systemPrompt,
+              sandbox: true,
             });
 
-            await persistChatStream({
-              conversationId,
-              fullStream: result.fullStream,
-              messageId: nanoid(),
-              modelId: agentConfig.defaultModelId,
-              onEventError: (error) => {
-                void appRuntime.runPromise(
-                  Effect.logError("eval persistChatStream event error", error),
-                );
-              },
-            });
-
-            try {
-              return await result.text;
-            } catch {
-              return "";
-            }
+            return text;
           },
         });
 

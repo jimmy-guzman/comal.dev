@@ -1,4 +1,4 @@
-import type { Tool, ToolSet } from "ai";
+import type { ToolSet } from "ai";
 
 import { and, desc, eq } from "drizzle-orm";
 import { Effect } from "effect";
@@ -10,6 +10,7 @@ import { Credentials } from "@/lib/credentials/service";
 import { AgentNotFoundError } from "@/lib/errors";
 import { SUBAGENT_PREFIX } from "@/lib/subagent-prefix";
 
+import type { SubAgentSpec } from "./orchestrator";
 import type { ToolContext } from "./tools/types";
 import type { AgentConfig } from "./types";
 
@@ -82,12 +83,7 @@ const buildToolsRecord = (
   });
 };
 
-const loadSubagentTools = (
-  parentId: string,
-  ownerId: string,
-  parentDepth: number,
-  sandbox: boolean,
-) => {
+const loadSubagentTools = (parentId: string, parentDepth: number) => {
   return Effect.gen(function* () {
     const db = yield* Database;
 
@@ -106,15 +102,15 @@ const loadSubagentTools = (
         .where(eq(agentSubagent.parentAgentId, parentId));
     });
 
-    const result: Record<string, Tool> = {};
+    const tools: ToolSet = {};
+    const specs: SubAgentSpec[] = [];
 
     for (const row of rows) {
-      const permission = resolvePermission({
-        configured: row.permission,
-        depth: parentDepth,
-      });
+      const needsApproval =
+        resolvePermission({ configured: row.permission, depth: parentDepth }) === "ask";
+      const toolName = `${SUBAGENT_PREFIX}${row.alias}`;
 
-      result[`${SUBAGENT_PREFIX}${row.alias}`] = buildSubagentTool({
+      tools[toolName] = buildSubagentTool({
         childDescription: row.childDescription ?? "",
         childName: row.childName,
         link: {
@@ -122,14 +118,13 @@ const loadSubagentTools = (
           childAgentId: row.childAgentId,
           descriptionOverride: row.descriptionOverride,
         },
-        needsApproval: permission === "ask",
-        ownerId,
-        parentDepth,
-        sandbox,
+        needsApproval,
       });
+
+      specs.push({ childAgentId: row.childAgentId, needsApproval, toolName });
     }
 
-    return result;
+    return { specs, tools };
   });
 };
 
@@ -200,18 +195,19 @@ export const loadAgent = (agentId: string, userId: string, options: LoadAgentOpt
     };
     const toolsRecord = yield* buildToolsRecord(toolRows, depth, toolContext, connectedProviders);
 
-    const subagentTools =
+    const subagents =
       depth < MAX_DEPTH
-        ? yield* loadSubagentTools(agentId, userId, depth, sandbox)
-        : ({} satisfies ToolSet);
+        ? yield* loadSubagentTools(agentId, depth)
+        : { specs: [], tools: {} satisfies ToolSet };
 
-    const tools = { ...toolsRecord, ...subagentTools };
+    const tools = { ...toolsRecord, ...subagents.tools };
 
     return {
       defaultModelId: row.defaultModelId,
       description: row.description ?? "",
       id: row.id,
       name: row.name,
+      subAgents: subagents.specs,
       systemPrompt: row.systemPrompt,
       tools: sandbox ? sandboxToolSet(tools) : tools,
       versionId: versionRows.at(0)?.id ?? null,

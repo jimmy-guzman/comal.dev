@@ -91,7 +91,7 @@ export const subagentToolNames = (tools: ToolSet): string[] => {
   return Object.keys(tools).filter((name) => isSubagentToolName(name));
 };
 
-interface SubAgentSpec {
+export interface SubAgentSpec {
   childAgentId: string;
   needsApproval: boolean;
   toolName: string;
@@ -174,9 +174,9 @@ export const runFrame = async (
 
     messages = [...messages, ...outcome.responseMessages];
 
-    const resolved = new Set(
-      outcome.toolResults.map((result) => result.toolCallId),
-    );
+    const resolved = new Set(outcome.toolResults.map((result) => {
+      return result.toolCallId;
+    }));
     const pending = pendingSubagentCalls(outcome.toolCalls, resolved);
 
     if (pending.length === 0) return { text: lastText };
