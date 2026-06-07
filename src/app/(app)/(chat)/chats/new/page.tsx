@@ -52,7 +52,7 @@ async function fetchModelOutputCosts() {
       Effect.tapError((error) => {
         return Effect.logError("new chat page model-pricing lookup failed", error);
       }),
-      Effect.catchAll(() => {
+      Effect.catchTag("DatabaseError", () => {
         return Effect.succeed(EMPTY_MODEL_OUTPUT_COSTS);
       }),
     ),
