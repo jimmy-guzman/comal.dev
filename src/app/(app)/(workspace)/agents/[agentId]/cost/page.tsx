@@ -24,7 +24,10 @@ const RANGE_OPTIONS = [
 
 const resolveRange = (range: string | string[] | undefined) => {
   const value = typeof range === "string" ? range : undefined;
-  const option = RANGE_OPTIONS.find((entry) => entry.value === value) ?? RANGE_OPTIONS[0];
+  const option =
+    RANGE_OPTIONS.find((entry) => {
+      return entry.value === value;
+    }) ?? RANGE_OPTIONS[0];
   const since = option.days ? new Date(Date.now() - option.days * DAY_MS) : undefined;
 
   return { since, value: option.value };
@@ -45,7 +48,9 @@ export default async function AgentCostPage({ params, searchParams }: Props) {
 
   const agent = await appRuntime.runPromise(
     AgentService.getForUser(agentId, session.user.id).pipe(
-      Effect.catchTag("AgentNotFoundError", () => Effect.succeed(null)),
+      Effect.catchTag("AgentNotFoundError", () => {
+        return Effect.succeed(null);
+      }),
     ),
   );
 

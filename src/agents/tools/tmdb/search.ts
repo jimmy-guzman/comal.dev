@@ -20,7 +20,9 @@ const tmdbSearch = (context: ToolContext) => {
       }
 
       const { data, error } = await searchMulti({
-        auth: () => `Bearer ${token}`,
+        auth: () => {
+          return `Bearer ${token}`;
+        },
         query: { include_adult: includeAdult, language, page, query },
       });
 

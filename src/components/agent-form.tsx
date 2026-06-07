@@ -168,7 +168,12 @@ const resolveModelId = (incoming: string | undefined): ModelId => {
 };
 
 const isStringArray = (v: unknown): v is string[] => {
-  return Array.isArray(v) && v.every((i) => typeof i === "string");
+  return (
+    Array.isArray(v) &&
+    v.every((i) => {
+      return typeof i === "string";
+    })
+  );
 };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => {
@@ -196,7 +201,9 @@ const extractSubAgentErrors = (validationErrors: unknown): { message: string }[]
     return [];
   });
 
-  return compact(messages).map((message) => ({ message }));
+  return compact(messages).map((message) => {
+    return { message };
+  });
 };
 
 const DEFAULT_OWNED_AGENTS: OwnedAgent[] = [];
@@ -297,8 +304,12 @@ export const AgentForm = ({
     },
     onSubmit: ({ value }) => {
       const tools = value.tools
-        .filter((entry) => entry.enabled)
-        .map((entry) => ({ config: entry.config, toolId: entry.toolId }));
+        .filter((entry) => {
+          return entry.enabled;
+        })
+        .map((entry) => {
+          return { config: entry.config, toolId: entry.toolId };
+        });
 
       const input = {
         defaultModelId: value.defaultModelId,
@@ -337,8 +348,12 @@ export const AgentForm = ({
     },
   });
 
-  const submissionAttempts = useStore(form.store, (s) => s.submissionAttempts);
-  const subAgentDrafts = useStore(form.store, (s) => s.values.subAgents);
+  const submissionAttempts = useStore(form.store, (s) => {
+    return s.submissionAttempts;
+  });
+  const subAgentDrafts = useStore(form.store, (s) => {
+    return s.values.subAgents;
+  });
   const hasAttempted = submissionAttempts > 0;
 
   const tabHasError = (tab: TabKey): boolean => {

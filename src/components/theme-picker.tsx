@@ -20,10 +20,18 @@ const OPTIONS = [
   { label: "dark", value: "dark" },
 ] satisfies { label: string; value: ThemeValue }[];
 
-const noop = () => undefined;
-const subscribe = () => noop;
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
+const noop = () => {
+  return undefined;
+};
+const subscribe = () => {
+  return noop;
+};
+const getClientSnapshot = () => {
+  return true;
+};
+const getServerSnapshot = () => {
+  return false;
+};
 
 const useIsClient = () => {
   return useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);

@@ -25,7 +25,9 @@ interface Props {
 export const ChatAgentPicker = ({ agents, onValueChange, value }: Props) => {
   const [open, setOpen] = useState(false);
 
-  const current = agents.find((a) => a.id === value);
+  const current = agents.find((a) => {
+    return a.id === value;
+  });
   const triggerLabel = current?.name ?? "unknown agent";
 
   const handleSelect = (agentId: string) => {

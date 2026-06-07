@@ -97,7 +97,9 @@ const main = async () => {
   const missing: string[] = [];
 
   for (const modelId of modelIdSet) {
-    const model = data.find((m) => m.id === modelId);
+    const model = data.find((m) => {
+      return m.id === modelId;
+    });
 
     if (model?.pricing?.prompt === undefined || model.pricing.completion === undefined) {
       missing.push(modelId);

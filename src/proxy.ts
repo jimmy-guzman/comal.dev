@@ -23,7 +23,9 @@ export async function proxy(request: NextRequest) {
   }
 
   const cookieValue = setCookies
-    .map((entry) => entry.split(";")[0])
+    .map((entry) => {
+      return entry.split(";")[0];
+    })
     .filter(Boolean)
     .join("; ");
 

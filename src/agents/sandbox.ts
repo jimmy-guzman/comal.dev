@@ -14,7 +14,13 @@ const sandboxTool = (id: string, builtTool: Tool): Tool => {
   return {
     ...builtTool,
     needsApproval: false,
-    ...(isWrite ? { execute: () => Promise.resolve(SANDBOX_RESULT) } : {}),
+    ...(isWrite
+      ? {
+          execute: () => {
+            return Promise.resolve(SANDBOX_RESULT);
+          },
+        }
+      : {}),
   };
 };
 

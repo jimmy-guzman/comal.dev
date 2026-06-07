@@ -54,7 +54,9 @@ const logAndSucceedNull = (error: unknown) => {
 };
 
 const resolveOAuthToken = (userId: string, providerId: ProviderId) => {
-  const fetch = () => getOAuthAccessToken(userId, providerId);
+  const fetch = () => {
+    return getOAuthAccessToken(userId, providerId);
+  };
 
   return Effect.tryPromise(fetch).pipe(
     Effect.map(pickAccessToken),

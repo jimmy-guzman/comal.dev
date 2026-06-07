@@ -20,7 +20,9 @@ export const buildAgentsListModels = (_config: unknown, _context: unknown) => {
           Effect.tapError((error) => {
             return Effect.logError("agents-list-models pricing lookup failed", error);
           }),
-          Effect.catchAll(() => Effect.succeed(EMPTY_OUTPUT_COSTS)),
+          Effect.catchTag("DatabaseError", () => {
+            return Effect.succeed(EMPTY_OUTPUT_COSTS);
+          }),
         ),
       );
 

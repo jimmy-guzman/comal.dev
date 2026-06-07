@@ -83,10 +83,13 @@ const metadata = Object.freeze([
   Object.freeze(wikidataSearchMeta),
 ] satisfies readonly ToolMetadata[]);
 
-const byId = new Map(metadata.map((m) => [m.id, m]));
+const byId = new Map(
+  metadata.map((m) => {
+    return [m.id, m];
+  }),
+);
 
 const groupList = Object.freeze(
-  // eslint-disable-next-line arrow-style/arrow-return-style -- conflicts with prettier
   Object.values(groups).map((group) => {
     return Object.freeze({ ...group });
   }),
@@ -96,14 +99,26 @@ const groupedList = Object.freeze(
   groupList.map((group) => {
     return Object.freeze({
       group,
-      items: Object.freeze(metadata.filter((tool) => tool.group === group.id)),
+      items: Object.freeze(
+        metadata.filter((tool) => {
+          return tool.group === group.id;
+        }),
+      ),
     });
   }),
 );
 
 export const tools = {
-  get: (id: string): ToolMetadata | undefined => byId.get(id),
-  groups: () => groupList,
-  list: () => metadata,
-  listByGroup: () => groupedList,
+  get: (id: string): ToolMetadata | undefined => {
+    return byId.get(id);
+  },
+  groups: () => {
+    return groupList;
+  },
+  list: () => {
+    return metadata;
+  },
+  listByGroup: () => {
+    return groupedList;
+  },
 };

@@ -14,9 +14,13 @@ interface UseActionState {
 
 const actionState: UseActionState = { isPending: false, serverError: undefined };
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mockPush }),
-}));
+vi.mock("next/navigation", () => {
+  return {
+    useRouter: () => {
+      return { push: mockPush };
+    },
+  };
+});
 
 function makeUseAction(_action: unknown, opts: { onSuccess?: () => void }) {
   const execute = (...args: Parameters<typeof mockExecute>) => {
@@ -34,9 +38,11 @@ function makeUseAction(_action: unknown, opts: { onSuccess?: () => void }) {
   };
 }
 
-vi.mock("next-safe-action/hooks", () => ({
-  useAction: makeUseAction,
-}));
+vi.mock("next-safe-action/hooks", () => {
+  return {
+    useAction: makeUseAction,
+  };
+});
 
 beforeEach(() => {
   mockExecute.mockReset();

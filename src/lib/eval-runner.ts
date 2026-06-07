@@ -228,8 +228,13 @@ export class EvalRunnerService extends Effect.Service<EvalRunnerService>()("Eval
         }),
       );
 
-      const scores = outcomes.map((outcome) => outcome.score);
-      const mean = scores.reduce((acc, value) => acc + value, 0) / scores.length;
+      const scores = outcomes.map((outcome) => {
+        return outcome.score;
+      });
+      const mean =
+        scores.reduce((acc, value) => {
+          return acc + value;
+        }, 0) / scores.length;
       const first = outcomes[0];
 
       if (trials === 1) {

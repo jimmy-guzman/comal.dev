@@ -17,7 +17,9 @@ interface Props {
   name: string;
 }
 
-const initialOf = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
+const initialOf = (name: string) => {
+  return name.trim().charAt(0).toUpperCase() || "?";
+};
 
 export const AccountPanel = ({ email, image, isAnonymous, name }: Props) => {
   const router = useRouter();

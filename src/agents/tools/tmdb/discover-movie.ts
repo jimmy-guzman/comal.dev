@@ -55,7 +55,9 @@ const tmdbDiscoverMovie = (context: ToolContext) => {
       }
 
       const { data, error } = await discoverMovie({
-        auth: () => `Bearer ${token}`,
+        auth: () => {
+          return `Bearer ${token}`;
+        },
         query: {
           page,
           "primary_release_date.gte": primaryReleaseDateGte,

@@ -135,7 +135,9 @@ export class ChatPersistService extends Effect.Service<ChatPersistService>()("Ch
         if (inputTokens === 0 && outputTokens === 0) return null;
 
         const pricing = yield* lookupPricing(modelId).pipe(
-          Effect.catchAll(() => Effect.succeed(null)),
+          Effect.catchAll(() => {
+            return Effect.succeed(null);
+          }),
         );
 
         if (!pricing) return null;

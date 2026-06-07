@@ -34,7 +34,12 @@ const isRecord = (v: unknown): v is Record<string, unknown> => {
 };
 
 const isStringArray = (v: unknown): v is string[] => {
-  return Array.isArray(v) && v.every((i) => typeof i === "string");
+  return (
+    Array.isArray(v) &&
+    v.every((i) => {
+      return typeof i === "string";
+    })
+  );
 };
 
 const extractSubAgentErrors = (validationErrors: unknown): { message: string }[] => {
@@ -58,7 +63,9 @@ const extractSubAgentErrors = (validationErrors: unknown): { message: string }[]
     return [];
   });
 
-  return compact(messages).map((message) => ({ message }));
+  return compact(messages).map((message) => {
+    return { message };
+  });
 };
 
 interface SubAgentEntry {

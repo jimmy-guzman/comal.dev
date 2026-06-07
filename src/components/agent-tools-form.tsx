@@ -42,8 +42,12 @@ export const AgentToolsForm = ({ agentId, initialTools, readOnly = false }: Prop
     },
     onSubmit: ({ value }) => {
       const tools = value.tools
-        .filter((entry) => entry.enabled)
-        .map((entry) => ({ config: entry.config, toolId: entry.toolId }));
+        .filter((entry) => {
+          return entry.enabled;
+        })
+        .map((entry) => {
+          return { config: entry.config, toolId: entry.toolId };
+        });
 
       execute({ agentId, tools });
     },

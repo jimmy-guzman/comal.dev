@@ -15,8 +15,12 @@ export class Auth extends Context.Tag("Auth")<Auth, AuthContext>() {}
 
 const loadAuth = (requestHeaders: Headers) => {
   return Effect.tryPromise({
-    catch: () => new UnauthorizedError({ message: "Failed to load session." }),
-    try: () => auth.api.getSession({ headers: requestHeaders }),
+    catch: () => {
+      return new UnauthorizedError({ message: "Failed to load session." });
+    },
+    try: () => {
+      return auth.api.getSession({ headers: requestHeaders });
+    },
   }).pipe(
     Effect.flatMap((session) => {
       if (!session?.user) {

@@ -85,12 +85,18 @@ describe("resolveWikidataIds", () => {
   it("should put ids that cannot be fetched into unresolved", async () => {
     const result = await resolveWikidataIds({ ids: ["Q42", "Q99999999"], language: "en" });
 
-    expect(result.resolved.map((entity) => entity.id)).toStrictEqual(["Q42"]);
+    expect(
+      result.resolved.map((entity) => {
+        return entity.id;
+      }),
+    ).toStrictEqual(["Q42"]);
     expect(result.unresolved).toStrictEqual(["Q99999999"]);
   });
 
   it("should resolve every id when the batch exceeds the concurrency window", async () => {
-    const ids = Array.from({ length: 12 }, () => "Q42");
+    const ids = Array.from({ length: 12 }, () => {
+      return "Q42";
+    });
 
     const result = await resolveWikidataIds({ ids, language: "en" });
 

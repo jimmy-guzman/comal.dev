@@ -26,7 +26,9 @@ export const buildAgentsRevertToVersion = (_config: unknown, context: ToolContex
       const version = versionExit.value;
 
       if (version.subAgents.length > 0) {
-        const childIds = version.subAgents.map((s) => s.childAgentId);
+        const childIds = version.subAgents.map((s) => {
+          return s.childAgentId;
+        });
 
         const ownedExit = await appRuntime.runPromiseExit(
           AgentService.listOwnedAgentIds(context.userId, childIds),
@@ -36,7 +38,11 @@ export const buildAgentsRevertToVersion = (_config: unknown, context: ToolContex
           return { error: "Failed to validate sub-agents from the target version." };
         }
 
-        const ownedIds = new Set(ownedExit.value.map((row) => row.id));
+        const ownedIds = new Set(
+          ownedExit.value.map((row) => {
+            return row.id;
+          }),
+        );
 
         for (const sub of version.subAgents) {
           if (!ownedIds.has(sub.childAgentId)) {

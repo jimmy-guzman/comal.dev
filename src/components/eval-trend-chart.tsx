@@ -23,7 +23,9 @@ const chartConfig = {
   score: { colors: { light: ["var(--primary)"] }, label: "suite score" },
 } satisfies ChartConfig;
 
-const formatScore = (value: number) => value.toFixed(2);
+const formatScore = (value: number) => {
+  return value.toFixed(2);
+};
 
 const toChartRow = (point: EvalVersionScore) => {
   return {

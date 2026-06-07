@@ -29,7 +29,9 @@ const isErrorDataPart = (
 ): part is UIMessage["parts"][number] & {
   data: ErrorPartData;
   type: "data-error";
-} => part.type === "data-error";
+} => {
+  return part.type === "data-error";
+};
 
 const hasRunningStatus = (value: unknown): value is { status: "running" } => {
   return (
@@ -66,7 +68,11 @@ export const MessageParts = ({
   const reasoningParts = message.parts.filter((part) => {
     return part.type === "reasoning";
   });
-  const reasoningText = reasoningParts.map((part) => part.text).join("\n\n");
+  const reasoningText = reasoningParts
+    .map((part) => {
+      return part.text;
+    })
+    .join("\n\n");
   const hasReasoning = reasoningParts.length > 0;
 
   const lastPart = message.parts.at(-1);

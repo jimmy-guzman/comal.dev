@@ -66,7 +66,9 @@ export const buildEvalsUpdate = (_config: unknown, context: ToolContext) => {
 
       const exit = await appRuntime.runPromiseExit(
         AgentService.update(agentId, context.userId, (current) => {
-          const target = current.evals.find((e) => e.id === evalId);
+          const target = current.evals.find((e) => {
+            return e.id === evalId;
+          });
 
           if (!target) {
             patchOutcome.evalMissing = true;
@@ -85,7 +87,9 @@ export const buildEvalsUpdate = (_config: unknown, context: ToolContext) => {
 
           return {
             ...current,
-            evals: current.evals.map((e) => (e.id === evalId ? nextEval : e)),
+            evals: current.evals.map((e) => {
+              return e.id === evalId ? nextEval : e;
+            }),
           };
         }),
       );

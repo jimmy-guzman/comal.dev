@@ -20,7 +20,9 @@ const tmdbMovieDetails = (context: ToolContext) => {
       }
 
       const { data, error } = await movieDetails({
-        auth: () => `Bearer ${token}`,
+        auth: () => {
+          return `Bearer ${token}`;
+        },
         path: { movie_id: movieId },
         query: { language },
       });

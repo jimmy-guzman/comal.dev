@@ -20,7 +20,9 @@ export const updateAgentAction = authClient
     const { agentId, ...input } = parsedInput;
 
     if (input.subAgents.length > 0) {
-      const childIds = input.subAgents.map((s) => s.childAgentId);
+      const childIds = input.subAgents.map((s) => {
+        return s.childAgentId;
+      });
 
       for (const [index, sub] of input.subAgents.entries()) {
         if (sub.childAgentId === agentId) {
@@ -38,7 +40,11 @@ export const updateAgentAction = authClient
         AgentService.listOwnedAgentIds(ctx.auth.user.id, childIds),
       );
 
-      const ownedIds = new Set(owned.map((row) => row.id));
+      const ownedIds = new Set(
+        owned.map((row) => {
+          return row.id;
+        }),
+      );
 
       for (const [index, sub] of input.subAgents.entries()) {
         if (!ownedIds.has(sub.childAgentId)) {
@@ -52,7 +58,9 @@ export const updateAgentAction = authClient
     }
 
     const exit = await appRuntime.runPromiseExit(
-      AgentService.update(agentId, ctx.auth.user.id, () => input),
+      AgentService.update(agentId, ctx.auth.user.id, () => {
+        return input;
+      }),
     );
 
     if (Exit.isFailure(exit)) {

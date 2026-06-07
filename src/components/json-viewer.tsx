@@ -18,5 +18,13 @@ export function JsonViewer({ data }: Props) {
     return <span className="text-muted-foreground text-xs">null</span>;
   }
 
-  return <JsonView data={data} shouldExpandNode={() => false} style={style} />;
+  return (
+    <JsonView
+      data={data}
+      shouldExpandNode={() => {
+        return false;
+      }}
+      style={style}
+    />
+  );
 }

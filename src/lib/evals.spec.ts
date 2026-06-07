@@ -14,7 +14,11 @@ describe("deriveEvalScoreTrend", () => {
       { meanScore: 0.7, runCount: 2, versionCreatedAt: new Date("2024-01-03"), versionId: "c" },
     ]);
 
-    expect(trend.map((point) => point.ordinal)).toStrictEqual([1, 2, 3]);
+    expect(
+      trend.map((point) => {
+        return point.ordinal;
+      }),
+    ).toStrictEqual([1, 2, 3]);
   });
 
   it("should not flag the first version as a regression", () => {
@@ -32,7 +36,11 @@ describe("deriveEvalScoreTrend", () => {
       { meanScore: 0.9, runCount: 1, versionCreatedAt: new Date("2024-01-03"), versionId: "c" },
     ]);
 
-    expect(trend.map((point) => point.isRegression)).toStrictEqual([false, true, false]);
+    expect(
+      trend.map((point) => {
+        return point.isRegression;
+      }),
+    ).toStrictEqual([false, true, false]);
   });
 
   it("should not flag an unchanged score as a regression", () => {

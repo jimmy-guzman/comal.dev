@@ -152,7 +152,11 @@ const SaveAsEvalForm = ({ agentId, defaultExpected, defaultInput, onSaved }: For
             }}
           </form.Field>
 
-          <form.Subscribe selector={(state) => state.values.scorer}>
+          <form.Subscribe
+            selector={(state) => {
+              return state.values.scorer;
+            }}
+          >
             {(scorer) => {
               if (scorer === "llm-judge") return null;
 

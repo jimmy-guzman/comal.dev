@@ -64,7 +64,11 @@ export default async function ChatsPage({ searchParams }: Props) {
           </Button>
         </div>
 
-        <ChatsFilter agents={agents.map((a) => ({ id: a.id, name: a.name }))} />
+        <ChatsFilter
+          agents={agents.map((a) => {
+            return { id: a.id, name: a.name };
+          })}
+        />
 
         {filtered.length === 0 ? (
           <p className="text-muted-foreground text-sm">

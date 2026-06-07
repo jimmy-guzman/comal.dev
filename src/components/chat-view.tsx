@@ -115,13 +115,19 @@ const lastMessageHasErrorPart = (messages: UIMessage[]): boolean => {
 
   if (last === undefined) return false;
 
-  return last.parts.some((part) => part.type === "data-error");
+  return last.parts.some((part) => {
+    return part.type === "data-error";
+  });
 };
 
 const getMessageText = (message: UIMessage) => {
   return message.parts
-    .filter((part) => part.type === "text")
-    .map((part) => part.text)
+    .filter((part) => {
+      return part.type === "text";
+    })
+    .map((part) => {
+      return part.text;
+    })
     .join("");
 };
 
@@ -296,7 +302,9 @@ export const ChatView = ({
 
   const handleAgentSelect = useCallback(
     (newAgentId: string) => {
-      const selected = agents.find((a) => a.id === newAgentId);
+      const selected = agents.find((a) => {
+        return a.id === newAgentId;
+      });
 
       if (selected === undefined) return;
 
@@ -331,7 +339,10 @@ export const ChatView = ({
   const shouldShowTrailingThinkingCue =
     (status === "submitted" || isStreaming) && messages.at(-1)?.role !== "assistant";
   const canRetry = status === "ready" || status === "error";
-  const currentAgentIsSystem = agents.find((a) => a.id === currentAgentId)?.isSystem ?? false;
+  const currentAgentIsSystem =
+    agents.find((a) => {
+      return a.id === currentAgentId;
+    })?.isSystem ?? false;
   const liveErrorInfo =
     error !== undefined && !lastMessageHasErrorPart(messages) ? errorToInfo(error) : null;
 
@@ -355,7 +366,9 @@ export const ChatView = ({
               const assistantText = message.role === "assistant" ? getMessageText(message) : "";
               const precedingUser =
                 message.role === "assistant"
-                  ? messages.slice(0, index).findLast((m) => m.role === "user")
+                  ? messages.slice(0, index).findLast((m) => {
+                      return m.role === "user";
+                    })
                   : undefined;
               const userText = precedingUser ? getMessageText(precedingUser) : "";
               const showActions =

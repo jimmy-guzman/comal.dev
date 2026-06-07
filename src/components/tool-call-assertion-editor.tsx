@@ -38,9 +38,15 @@ const ToolChipField = ({
   readOnly: boolean;
   selected: string[];
 }) => {
-  const available = options.filter((option) => !selected.includes(option.value));
+  const available = options.filter((option) => {
+    return !selected.includes(option.value);
+  });
   const labelFor = (value: string) => {
-    return options.find((option) => option.value === value)?.label ?? value;
+    return (
+      options.find((option) => {
+        return option.value === value;
+      })?.label ?? value
+    );
   };
 
   return (
@@ -57,7 +63,11 @@ const ToolChipField = ({
                   <button
                     aria-label={`remove ${value}`}
                     onClick={() => {
-                      onChange(selected.filter((entry) => entry !== value));
+                      onChange(
+                        selected.filter((entry) => {
+                          return entry !== value;
+                        }),
+                      );
                     }}
                     type="button"
                   >
@@ -110,7 +120,9 @@ export const ToolCallAssertionEditor = ({
   value,
 }: Props) => {
   const options: ToolOption[] = [
-    ...tools.list().map((meta) => ({ label: meta.id, value: meta.id })),
+    ...tools.list().map((meta) => {
+      return { label: meta.id, value: meta.id };
+    }),
     ...subAgents.map((subAgent) => {
       return {
         label: `${subAgent.alias} (sub-agent)`,

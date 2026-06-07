@@ -34,7 +34,9 @@ async function fetchAgentDetail(agentId: string, userId: string) {
 
   return appRuntime.runPromise(
     AgentService.getForUser(agentId, userId).pipe(
-      Effect.catchTag("AgentNotFoundError", () => Effect.succeed(null)),
+      Effect.catchTag("AgentNotFoundError", () => {
+        return Effect.succeed(null);
+      }),
     ),
   );
 }
@@ -70,7 +72,9 @@ async function fetchModelOutputCosts() {
       Effect.tapError((error) => {
         return Effect.logError("agent overview page model-pricing lookup failed", error);
       }),
-      Effect.catchAll(() => Effect.succeed(EMPTY_MODEL_OUTPUT_COSTS)),
+      Effect.catchTag("DatabaseError", () => {
+        return Effect.succeed(EMPTY_MODEL_OUTPUT_COSTS);
+      }),
     ),
   );
 }

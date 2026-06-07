@@ -25,7 +25,9 @@ async function fetchModelOutputCosts() {
       Effect.tapError((error) => {
         return Effect.logError("new agent page model-pricing lookup failed", error);
       }),
-      Effect.catchAll(() => Effect.succeed(EMPTY_MODEL_OUTPUT_COSTS)),
+      Effect.catchAll(() => {
+        return Effect.succeed(EMPTY_MODEL_OUTPUT_COSTS);
+      }),
     ),
   );
 }

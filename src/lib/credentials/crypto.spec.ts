@@ -29,7 +29,9 @@ describe("crypto", () => {
 
   it("should reject tampered ciphertext via the gcm auth tag", () => {
     const tamperedBlob = tamperLastByte(encryptSecret("secret-value"));
-    const decryptTampered = () => decryptSecret(tamperedBlob);
+    const decryptTampered = () => {
+      return decryptSecret(tamperedBlob);
+    };
 
     expect(decryptTampered).toThrow(/.+/);
   });

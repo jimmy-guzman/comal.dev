@@ -11,7 +11,12 @@ export const agentEval = pgTable(
   {
     agentId: text("agent_id")
       .notNull()
-      .references(() => agent.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return agent.id;
+        },
+        { onDelete: "cascade" },
+      ),
     assertion: jsonb("assertion").$type<ToolCallAssertion>(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     expected: text("expected"),
@@ -22,7 +27,9 @@ export const agentEval = pgTable(
     trials: integer("trials").default(1).notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
-      .$onUpdate(() => new Date())
+      .$onUpdate(() => {
+        return new Date();
+      })
       .notNull(),
   },
   (table) => {
@@ -47,16 +54,31 @@ export const agentEval = pgTable(
 export const agentEvalRun = pgTable(
   "agent_eval_run",
   {
-    agentVersionId: text("agent_version_id").references(() => agentVersion.id, {
-      onDelete: "set null",
-    }),
-    conversationId: text("conversation_id").references(() => conversation.id, {
-      onDelete: "set null",
-    }),
+    agentVersionId: text("agent_version_id").references(
+      () => {
+        return agentVersion.id;
+      },
+      {
+        onDelete: "set null",
+      },
+    ),
+    conversationId: text("conversation_id").references(
+      () => {
+        return conversation.id;
+      },
+      {
+        onDelete: "set null",
+      },
+    ),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     evalId: text("eval_id")
       .notNull()
-      .references(() => agentEval.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return agentEval.id;
+        },
+        { onDelete: "cascade" },
+      ),
     id: text("id").primaryKey(),
     output: text("output").notNull(),
     rationale: text("rationale"),

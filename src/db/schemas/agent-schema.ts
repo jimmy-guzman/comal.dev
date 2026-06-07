@@ -29,11 +29,18 @@ export const agent = pgTable(
     systemPrompt: text("system_prompt").notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
-      .$onUpdate(() => new Date())
+      .$onUpdate(() => {
+        return new Date();
+      })
       .notNull(),
     userId: text("user_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return user.id;
+        },
+        { onDelete: "cascade" },
+      ),
   },
   (table) => {
     return [
@@ -51,11 +58,18 @@ export const agentTool = pgTable(
   {
     agentId: text("agent_id")
       .notNull()
-      .references(() => agent.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return agent.id;
+        },
+        { onDelete: "cascade" },
+      ),
     config: jsonb("config").notNull().default({}),
     toolId: text("tool_id").notNull(),
   },
-  (table) => [primaryKey({ columns: [table.agentId, table.toolId] })],
+  (table) => {
+    return [primaryKey({ columns: [table.agentId, table.toolId] })];
+  },
 );
 
 export const agentSubagent = pgTable(
@@ -64,12 +78,22 @@ export const agentSubagent = pgTable(
     alias: text("alias").notNull(),
     childAgentId: text("child_agent_id")
       .notNull()
-      .references(() => agent.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return agent.id;
+        },
+        { onDelete: "cascade" },
+      ),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     descriptionOverride: text("description_override"),
     parentAgentId: text("parent_agent_id")
       .notNull()
-      .references(() => agent.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return agent.id;
+        },
+        { onDelete: "cascade" },
+      ),
   },
   (table) => {
     return [
@@ -86,11 +110,21 @@ export const agentVersion = pgTable(
   {
     agentId: text("agent_id")
       .notNull()
-      .references(() => agent.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return agent.id;
+        },
+        { onDelete: "cascade" },
+      ),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     createdBy: text("created_by")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return user.id;
+        },
+        { onDelete: "cascade" },
+      ),
     evals: jsonb("evals")
       .$type<
         {

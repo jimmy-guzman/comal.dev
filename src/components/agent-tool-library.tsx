@@ -39,10 +39,16 @@ export const AgentToolLibrary = ({ onChange, readOnly = false, value }: Props) =
   const [activeGroup, setActiveGroup] = useState<string>(ALL_GROUPS);
   const [selectedOnly, setSelectedOnly] = useState(false);
 
-  const enabledCount = value.filter((entry) => entry.enabled).length;
+  const enabledCount = value.filter((entry) => {
+    return entry.enabled;
+  }).length;
 
   const isEnabled = (toolId: string) => {
-    return Boolean(value.find((entry) => entry.toolId === toolId)?.enabled);
+    return Boolean(
+      value.find((entry) => {
+        return entry.toolId === toolId;
+      })?.enabled,
+    );
   };
 
   const toggle = (toolId: string, enabled: boolean) => {
@@ -79,7 +85,9 @@ export const AgentToolLibrary = ({ onChange, readOnly = false, value }: Props) =
 
       return { group, items: filteredItems };
     })
-    .filter(({ items }) => items.length > 0);
+    .filter(({ items }) => {
+      return items.length > 0;
+    });
 
   return (
     <div className="flex flex-col gap-3">

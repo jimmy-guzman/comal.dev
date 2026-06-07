@@ -49,7 +49,9 @@ export const validateAssertionForm = (form: FormAssertion): string[] => {
     return [];
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return error.issues.map((issue) => issue.message);
+      return error.issues.map((issue) => {
+        return issue.message;
+      });
     }
 
     return ["Tool args must be a valid JSON array."];

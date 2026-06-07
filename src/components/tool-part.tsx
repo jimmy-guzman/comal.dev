@@ -59,7 +59,9 @@ const isSubagentOutput = (output: unknown): output is z.infer<typeof subagentOut
 };
 
 const SubagentMessages = ({ messages }: { messages: z.infer<typeof messageSchema>[] }) => {
-  const assistantMessages = messages.filter((m) => m.role === "assistant");
+  const assistantMessages = messages.filter((m) => {
+    return m.role === "assistant";
+  });
 
   if (assistantMessages.length === 0) return null;
 
@@ -69,7 +71,9 @@ const SubagentMessages = ({ messages }: { messages: z.infer<typeof messageSchema
       <div className="flex flex-col gap-2">
         {assistantMessages.map((message) => {
           const text = message.parts
-            .flatMap((part) => (part.type === "text" ? [part.text] : []))
+            .flatMap((part) => {
+              return part.type === "text" ? [part.text] : [];
+            })
             .join("");
 
           if (!text.trim()) return null;

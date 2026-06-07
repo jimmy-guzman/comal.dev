@@ -55,7 +55,9 @@ const tmdbDiscoverTv = (context: ToolContext) => {
       }
 
       const { data, error } = await discoverTv({
-        auth: () => `Bearer ${token}`,
+        auth: () => {
+          return `Bearer ${token}`;
+        },
         query: {
           "first_air_date.gte": firstAirDateGte,
           "first_air_date.lte": firstAirDateLte,

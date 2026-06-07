@@ -79,7 +79,9 @@ export const buildAgentsUpdate = (_config: unknown, context: ToolContext) => {
           }
         }
 
-        const childIds = resolvedSubAgents.map((s) => s.childAgentId);
+        const childIds = resolvedSubAgents.map((s) => {
+          return s.childAgentId;
+        });
 
         const ownedExit = await appRuntime.runPromiseExit(
           AgentService.listOwnedAgentIds(context.userId, childIds),
@@ -89,7 +91,11 @@ export const buildAgentsUpdate = (_config: unknown, context: ToolContext) => {
           return { error: "Failed to validate sub-agents." };
         }
 
-        const ownedIds = new Set(ownedExit.value.map((row) => row.id));
+        const ownedIds = new Set(
+          ownedExit.value.map((row) => {
+            return row.id;
+          }),
+        );
 
         for (const sub of resolvedSubAgents) {
           if (!ownedIds.has(sub.childAgentId)) {

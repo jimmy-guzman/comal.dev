@@ -36,10 +36,12 @@ export const buildAgentsGet = (_config: unknown, context: ToolContext) => {
         }),
         suggestions: agent.suggestions,
         systemPrompt: agent.systemPrompt,
-        tools: agent.tools.map((t) => ({
-          config: t.config,
-          toolId: t.toolId,
-        })),
+        tools: agent.tools.map((t) => {
+          return {
+            config: t.config,
+            toolId: t.toolId,
+          };
+        }),
       };
     },
     inputSchema: z.object({

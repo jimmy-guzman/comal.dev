@@ -21,8 +21,12 @@ const pickValue = (values: Record<string, string> | undefined, language: string)
 
   const entries = Object.entries(values);
   const match =
-    entries.find(([key]) => key === language) ??
-    entries.find(([key]) => key === "en") ??
+    entries.find(([key]) => {
+      return key === language;
+    }) ??
+    entries.find(([key]) => {
+      return key === "en";
+    }) ??
     entries.at(0);
 
   return match?.[1] ?? null;
@@ -52,7 +56,9 @@ const resolveOne = async (id: string, language: string): Promise<ResolvedEntity>
   };
 };
 
-const isResolved = (entity: ResolvedEntity) => entity.label !== null;
+const isResolved = (entity: ResolvedEntity) => {
+  return entity.label !== null;
+};
 
 export const resolveWikidataIds = async ({
   ids,
@@ -82,14 +88,18 @@ export const resolveWikidataIds = async ({
   return {
     language,
     resolved,
-    unresolved: failed.map((entity) => entity.id),
+    unresolved: failed.map((entity) => {
+      return entity.id;
+    }),
   };
 };
 
 const wikidataResolveIds = tool({
   description:
     "Resolve a batch of Wikidata ids (Q-ids and P-ids) to human-readable labels and descriptions. Use this to decipher the property keys and entity-valued statements returned by `wikidata-get-item`.",
-  execute: ({ ids, language }) => resolveWikidataIds({ ids, language }),
+  execute: ({ ids, language }) => {
+    return resolveWikidataIds({ ids, language });
+  },
   inputSchema: z.object({
     ids: z
       .array(z.string().regex(ID_PATTERN, "Must be a Wikidata Q-id or P-id, e.g. 'Q5' or 'P31'."))

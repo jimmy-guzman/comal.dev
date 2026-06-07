@@ -34,7 +34,12 @@ export const session = pgTable(
     userAgent: text("user_agent"),
     userId: text("user_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return user.id;
+        },
+        { onDelete: "cascade" },
+      ),
   },
   (table) => {
     return [
@@ -65,9 +70,16 @@ export const account = pgTable(
       .notNull(),
     userId: text("user_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return user.id;
+        },
+        { onDelete: "cascade" },
+      ),
   },
-  (table) => [index("account_userId_idx").on(table.userId)],
+  (table) => {
+    return [index("account_userId_idx").on(table.userId)];
+  },
 );
 
 export const verification = pgTable(
@@ -85,7 +97,9 @@ export const verification = pgTable(
       .notNull(),
     value: text("value").notNull(),
   },
-  (table) => [index("verification_identifier_idx").on(table.identifier)],
+  (table) => {
+    return [index("verification_identifier_idx").on(table.identifier)];
+  },
 );
 
 export const organization = pgTable(
@@ -101,7 +115,9 @@ export const organization = pgTable(
       /* @__PURE__ */ return new Date();
     }),
   },
-  (table) => [index("organization_slug_idx").on(table.slug)],
+  (table) => {
+    return [index("organization_slug_idx").on(table.slug)];
+  },
 );
 
 export const member = pgTable(
@@ -111,11 +127,21 @@ export const member = pgTable(
     id: text("id").primaryKey(),
     organizationId: text("organization_id")
       .notNull()
-      .references(() => organization.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return organization.id;
+        },
+        { onDelete: "cascade" },
+      ),
     role: text("role").notNull().default("member"),
     userId: text("user_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return user.id;
+        },
+        { onDelete: "cascade" },
+      ),
   },
   (table) => {
     return [
@@ -134,10 +160,20 @@ export const invitation = pgTable(
     id: text("id").primaryKey(),
     inviterId: text("inviter_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return user.id;
+        },
+        { onDelete: "cascade" },
+      ),
     organizationId: text("organization_id")
       .notNull()
-      .references(() => organization.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return organization.id;
+        },
+        { onDelete: "cascade" },
+      ),
     role: text("role").notNull().default("member"),
     status: text("status").notNull().default("pending"),
   },

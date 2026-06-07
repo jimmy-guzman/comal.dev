@@ -66,7 +66,9 @@ const lastAssistantText = (messages: UIMessage[]) => {
     if (message.role !== "assistant") continue;
 
     const text = message.parts
-      .flatMap((part) => (part.type === "text" ? [part.text] : []))
+      .flatMap((part) => {
+        return part.type === "text" ? [part.text] : [];
+      })
       .join("");
 
     if (text.trim().length > 0) return text;
