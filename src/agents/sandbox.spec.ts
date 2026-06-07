@@ -4,8 +4,12 @@ import { z } from "zod";
 
 import { sandboxToolSet } from "./sandbox";
 
-const readExecute = () => Promise.resolve({ real: "read" });
-const writeExecute = () => Promise.resolve({ real: "write" });
+const readExecute = () => {
+  return Promise.resolve({ real: "read" });
+};
+const writeExecute = () => {
+  return Promise.resolve({ real: "write" });
+};
 
 const sandboxed = sandboxToolSet({
   "agents-delete": tool({

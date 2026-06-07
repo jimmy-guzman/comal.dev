@@ -269,7 +269,9 @@ const attachChildrenRecursively = (
 };
 
 export const projectTrace = (events: TraceEventRow[], conversationStart: Date): TraceStep[] => {
-  const topLevel = events.filter((e) => e.parentToolCallId === null);
+  const topLevel = events.filter((e) => {
+    return e.parentToolCallId === null;
+  });
   const childGroups = new Map<string, TraceEventRow[]>();
 
   for (const event of events) {

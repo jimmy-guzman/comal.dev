@@ -23,9 +23,13 @@ vi.mock("next/navigation", () => {
   };
 });
 
-vi.mock("@/components/chat-model-picker", () => ({
-  ChatModelPicker: () => null,
-}));
+vi.mock("@/components/chat-model-picker", () => {
+  return {
+    ChatModelPicker: () => {
+      return null;
+    },
+  };
+});
 
 vi.mock("@/components/message-parts", () => {
   return {

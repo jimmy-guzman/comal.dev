@@ -15,7 +15,9 @@ export default async function ToolsPage({ searchParams }: Props) {
   const { group: groupFilter, q } = await toolSearchParamsCache.parse(searchParams);
 
   const needle = q.trim().toLowerCase();
-  const matches = (text: string) => text.toLowerCase().includes(needle);
+  const matches = (text: string) => {
+    return text.toLowerCase().includes(needle);
+  };
 
   const grouped = tools
     .listByGroup()
@@ -31,9 +33,13 @@ export default async function ToolsPage({ searchParams }: Props) {
         }),
       };
     })
-    .filter(({ items }) => items.length > 0);
+    .filter(({ items }) => {
+      return items.length > 0;
+    });
 
-  const groupOptions = tools.groups().map((g) => ({ id: g.id, label: g.label }));
+  const groupOptions = tools.groups().map((g) => {
+    return { id: g.id, label: g.label };
+  });
 
   return (
     <>

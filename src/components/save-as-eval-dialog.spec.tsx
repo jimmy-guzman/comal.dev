@@ -29,9 +29,11 @@ function makeUseAction(_action: unknown, opts: { onSuccess?: () => void }) {
   };
 }
 
-vi.mock("next-safe-action/hooks", () => ({
-  useAction: makeUseAction,
-}));
+vi.mock("next-safe-action/hooks", () => {
+  return {
+    useAction: makeUseAction,
+  };
+});
 
 beforeEach(() => {
   mockExecute.mockReset();

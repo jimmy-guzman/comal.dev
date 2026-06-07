@@ -110,7 +110,9 @@ const getMergedBranches = (): Set<string> => {
   return new Set(
     output
       .split("\n")
-      .map((line) => line.replace(/^\*?\s+/, ""))
+      .map((line) => {
+        return line.replace(/^\*?\s+/, "");
+      })
       .filter(Boolean),
   );
 };

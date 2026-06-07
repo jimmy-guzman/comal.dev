@@ -16,22 +16,41 @@ const wrapper = ({ children }: { children: React.ReactNode }) => {
 
 describe("ConversationsProvider", () => {
   it("should expose the initial list passed as a prop", () => {
-    const { result } = renderHook(() => useConversations(), {
-      wrapper: ({ children }) => {
-        return (
-          <ConversationsProvider initial={[conv("1"), conv("2")]}>{children}</ConversationsProvider>
-        );
+    const { result } = renderHook(
+      () => {
+        return useConversations();
       },
-    });
+      {
+        wrapper: ({ children }) => {
+          return (
+            <ConversationsProvider initial={[conv("1"), conv("2")]}>
+              {children}
+            </ConversationsProvider>
+          );
+        },
+      },
+    );
 
-    expect(result.current.conversations.map((c) => c.id)).toStrictEqual(["1", "2"]);
+    expect(
+      result.current.conversations.map((c) => {
+        return c.id;
+      }),
+    ).toStrictEqual(["1", "2"]);
   });
 
   it("should re-seed state when the initial prop changes", () => {
     const Reader = () => {
       const { conversations } = useConversations();
 
-      return <div>{conversations.map((c) => c.id).join(",")}</div>;
+      return (
+        <div>
+          {conversations
+            .map((c) => {
+              return c.id;
+            })
+            .join(",")}
+        </div>
+      );
     };
 
     const { rerender } = render(
@@ -52,17 +71,31 @@ describe("ConversationsProvider", () => {
   });
 
   it("should expose the initial list to consumers after seeding", () => {
-    const { result } = renderHook(() => useConversations(), { wrapper });
+    const { result } = renderHook(
+      () => {
+        return useConversations();
+      },
+      { wrapper },
+    );
 
     act(() => {
       result.current.seedConversations([conv("1"), conv("2")]);
     });
 
-    expect(result.current.conversations.map((c) => c.id)).toStrictEqual(["1", "2"]);
+    expect(
+      result.current.conversations.map((c) => {
+        return c.id;
+      }),
+    ).toStrictEqual(["1", "2"]);
   });
 
   it("should prepend a new conversation", () => {
-    const { result } = renderHook(() => useConversations(), { wrapper });
+    const { result } = renderHook(
+      () => {
+        return useConversations();
+      },
+      { wrapper },
+    );
 
     act(() => {
       result.current.seedConversations([conv("1")]);
@@ -72,11 +105,20 @@ describe("ConversationsProvider", () => {
       result.current.prependConversation(conv("2"));
     });
 
-    expect(result.current.conversations.map((c) => c.id)).toStrictEqual(["2", "1"]);
+    expect(
+      result.current.conversations.map((c) => {
+        return c.id;
+      }),
+    ).toStrictEqual(["2", "1"]);
   });
 
   it("should ignore prepend when the id already exists", () => {
-    const { result } = renderHook(() => useConversations(), { wrapper });
+    const { result } = renderHook(
+      () => {
+        return useConversations();
+      },
+      { wrapper },
+    );
 
     act(() => {
       result.current.seedConversations([conv("1")]);
@@ -90,7 +132,12 @@ describe("ConversationsProvider", () => {
   });
 
   it("should update an existing conversation title", () => {
-    const { result } = renderHook(() => useConversations(), { wrapper });
+    const { result } = renderHook(
+      () => {
+        return useConversations();
+      },
+      { wrapper },
+    );
 
     act(() => {
       result.current.seedConversations([conv("1", "old"), conv("2", "keep")]);
@@ -107,7 +154,12 @@ describe("ConversationsProvider", () => {
   });
 
   it("should replace state when seeded again", () => {
-    const { result } = renderHook(() => useConversations(), { wrapper });
+    const { result } = renderHook(
+      () => {
+        return useConversations();
+      },
+      { wrapper },
+    );
 
     act(() => {
       result.current.seedConversations([conv("1")]);
@@ -117,12 +169,18 @@ describe("ConversationsProvider", () => {
       result.current.seedConversations([conv("2"), conv("3")]);
     });
 
-    expect(result.current.conversations.map((c) => c.id)).toStrictEqual(["2", "3"]);
+    expect(
+      result.current.conversations.map((c) => {
+        return c.id;
+      }),
+    ).toStrictEqual(["2", "3"]);
   });
 
   it("should throw when used outside a provider", () => {
-    expect(() => renderHook(() => useConversations())).toThrow(
-      /must be used within a ConversationsProvider/,
-    );
+    expect(() => {
+      return renderHook(() => {
+        return useConversations();
+      });
+    }).toThrow(/must be used within a ConversationsProvider/);
   });
 });

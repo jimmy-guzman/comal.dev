@@ -47,8 +47,16 @@ export interface AgentVersionDiff {
 }
 
 const diffTools = (a: ToolEntry[], b: ToolEntry[]): ToolDiff => {
-  const aMap = new Map(a.map((entry) => [entry.toolId, entry]));
-  const bMap = new Map(b.map((entry) => [entry.toolId, entry]));
+  const aMap = new Map(
+    a.map((entry) => {
+      return [entry.toolId, entry];
+    }),
+  );
+  const bMap = new Map(
+    b.map((entry) => {
+      return [entry.toolId, entry];
+    }),
+  );
 
   return {
     added: [...bMap.entries()].flatMap(([toolId, entry]) => {
@@ -70,8 +78,16 @@ const diffTools = (a: ToolEntry[], b: ToolEntry[]): ToolDiff => {
 };
 
 const diffSubAgents = (a: SubAgentEntry[], b: SubAgentEntry[]): SubAgentDiff => {
-  const aMap = new Map(a.map((entry) => [entry.childAgentId, entry]));
-  const bMap = new Map(b.map((entry) => [entry.childAgentId, entry]));
+  const aMap = new Map(
+    a.map((entry) => {
+      return [entry.childAgentId, entry];
+    }),
+  );
+  const bMap = new Map(
+    b.map((entry) => {
+      return [entry.childAgentId, entry];
+    }),
+  );
 
   return {
     added: [...bMap.entries()].flatMap(([childAgentId, entry]) => {
@@ -106,8 +122,16 @@ const withId = (entries: EvalEntry[]): IdentifiedEvalEntry[] => {
 const diffEvals = (a: EvalEntry[], b: EvalEntry[]): EvalDiff => {
   const aIdentified = withId(a);
   const bIdentified = withId(b);
-  const aMap = new Map(aIdentified.map((entry) => [entry.id, entry]));
-  const bMap = new Map(bIdentified.map((entry) => [entry.id, entry]));
+  const aMap = new Map(
+    aIdentified.map((entry) => {
+      return [entry.id, entry];
+    }),
+  );
+  const bMap = new Map(
+    bIdentified.map((entry) => {
+      return [entry.id, entry];
+    }),
+  );
 
   return {
     added: [...bMap.entries()].flatMap(([id, entry]) => {

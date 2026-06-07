@@ -84,7 +84,9 @@ const NETWORK_PATTERNS = ["fetch failed", "network", "econnreset", "etimedout", 
 const matchesAny = (haystack: string, needles: readonly string[]): boolean => {
   const lower = haystack.toLowerCase();
 
-  return needles.some((needle) => lower.includes(needle));
+  return needles.some((needle) => {
+    return lower.includes(needle);
+  });
 };
 
 const detectFromMessage = (message: string): ChatErrorKind | null => {

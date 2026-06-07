@@ -71,7 +71,9 @@ export const buildAgentsCreate = (_config: unknown, context: ToolContext) => {
       const resolvedSubAgents = subAgents ?? [];
 
       if (resolvedSubAgents.length > 0) {
-        const childIds = resolvedSubAgents.map((s) => s.childAgentId);
+        const childIds = resolvedSubAgents.map((s) => {
+          return s.childAgentId;
+        });
 
         const validationExit = await appRuntime.runPromiseExit(
           Effect.all({
@@ -85,7 +87,11 @@ export const buildAgentsCreate = (_config: unknown, context: ToolContext) => {
         }
 
         const validation = validationExit.value;
-        const ownedIds = new Set(validation.owned.map((row) => row.id));
+        const ownedIds = new Set(
+          validation.owned.map((row) => {
+            return row.id;
+          }),
+        );
 
         for (const sub of resolvedSubAgents) {
           if (!ownedIds.has(sub.childAgentId)) {

@@ -65,7 +65,9 @@ const DEFAULT_INITIAL_RUNS: EvalRunSummary[] = [];
 
 const PASS_THRESHOLD = 0.8;
 
-const formatScore = (score: number) => score.toFixed(2);
+const formatScore = (score: number) => {
+  return score.toFixed(2);
+};
 
 const isLiveResult = (result: EvalRunResult | EvalRunSummary): result is EvalRunResult => {
   return "output" in result;
@@ -199,7 +201,9 @@ const EvalRow = ({
           {result ? (
             <Button
               onClick={() => {
-                setIsExpanded((v) => !v);
+                setIsExpanded((v) => {
+                  return !v;
+                });
               }}
               size="sm"
               type="button"
@@ -448,20 +452,34 @@ export const AgentEvalPicker = ({
   };
 
   const handleChange = (index: number, next: EvalSelection) => {
-    onChange(value.map((e, i) => (i === index ? next : e)));
+    onChange(
+      value.map((e, i) => {
+        return i === index ? next : e;
+      }),
+    );
   };
 
   const handleRemove = (index: number) => {
-    onChange(value.filter((_, i) => i !== index));
+    onChange(
+      value.filter((_, i) => {
+        return i !== index;
+      }),
+    );
   };
 
   const getInitialRun = (evalId: string | undefined) => {
     if (!evalId) return null;
 
-    return initialRuns.find((r) => r.evalId === evalId) ?? null;
+    return (
+      initialRuns.find((r) => {
+        return r.evalId === evalId;
+      }) ?? null
+    );
   };
 
-  const hasSavedEvals = value.some((e) => e.id !== undefined);
+  const hasSavedEvals = value.some((e) => {
+    return e.id !== undefined;
+  });
   const canRunAll = isEdit && !readOnly && Boolean(agentId) && hasSavedEvals;
 
   return (

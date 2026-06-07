@@ -28,7 +28,9 @@ export const buildEvalsDelete = (_config: unknown, context: ToolContext) => {
         AgentService.update(agentId, context.userId, (current) => {
           return {
             ...current,
-            evals: current.evals.filter((e) => e.id !== evalId),
+            evals: current.evals.filter((e) => {
+              return e.id !== evalId;
+            }),
           };
         }),
       );

@@ -19,7 +19,9 @@ const isNetworkErrorCode = (value: unknown) => {
 const hasRetryableSqlState = (code: string | undefined) => {
   if (!code) return false;
 
-  return RETRYABLE_SQLSTATE_PREFIXES.some((prefix) => code.startsWith(prefix));
+  return RETRYABLE_SQLSTATE_PREFIXES.some((prefix) => {
+    return code.startsWith(prefix);
+  });
 };
 
 const isNeonControlPlaneError = (error: NeonDbError) => {

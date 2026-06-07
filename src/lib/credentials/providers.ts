@@ -29,21 +29,27 @@ export const credentialProviders = {
     displayName: "OpenRouter",
     docsUrl: "https://openrouter.ai/docs/api-reference/authentication",
     exposeOnConnections: true,
-    getEnvFallback: () => env.OPENROUTER_API_KEY,
+    getEnvFallback: () => {
+      return env.OPENROUTER_API_KEY;
+    },
     kind: "api_key",
   },
   tavily: {
     displayName: "Tavily",
     docsUrl: "https://docs.tavily.com/welcome",
     exposeOnConnections: true,
-    getEnvFallback: () => env.TAVILY_API_KEY,
+    getEnvFallback: () => {
+      return env.TAVILY_API_KEY;
+    },
     kind: "api_key",
   },
   tmdb: {
     displayName: "TMDB",
     docsUrl: "https://developer.themoviedb.org/docs/getting-started",
     exposeOnConnections: true,
-    getEnvFallback: () => env.TMDB_READ_ACCESS_TOKEN,
+    getEnvFallback: () => {
+      return env.TMDB_READ_ACCESS_TOKEN;
+    },
     kind: "api_key",
   },
 } as const satisfies Record<string, ProviderDefinition>;

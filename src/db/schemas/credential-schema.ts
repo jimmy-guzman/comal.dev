@@ -11,11 +11,18 @@ export const userCredential = pgTable(
     providerId: text("provider_id").notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
-      .$onUpdate(() => new Date())
+      .$onUpdate(() => {
+        return new Date();
+      })
       .notNull(),
     userId: text("user_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return user.id;
+        },
+        { onDelete: "cascade" },
+      ),
   },
   (table) => {
     return [

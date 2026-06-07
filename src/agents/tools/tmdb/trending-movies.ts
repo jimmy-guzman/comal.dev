@@ -20,7 +20,9 @@ const tmdbTrendingMovies = (context: ToolContext) => {
       }
 
       const { data, error } = await trendingMovies({
-        auth: () => `Bearer ${token}`,
+        auth: () => {
+          return `Bearer ${token}`;
+        },
         path: { time_window: timeWindow },
         query: { language },
       });

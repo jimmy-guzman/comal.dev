@@ -49,7 +49,12 @@ const CONVERSATION_PATH_PATTERN = /^\/chats\/(?!new(?:\/|$))([^/]+)/;
 
 const resolveAgentId = (agents: Props["agents"], candidates: (null | string)[]) => {
   for (const candidate of candidates) {
-    if (candidate !== null && agents.some((agent) => agent.id === candidate)) {
+    if (
+      candidate !== null &&
+      agents.some((agent) => {
+        return agent.id === candidate;
+      })
+    ) {
       return candidate;
     }
   }

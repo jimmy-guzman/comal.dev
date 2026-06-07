@@ -141,8 +141,12 @@ const extractTextPreview = (payload: unknown): null | string => {
       .filter((part): part is Record<string, unknown> => {
         return typeof part === "object" && part !== null;
       })
-      .filter((part) => part.type === "text" && typeof part.text === "string")
-      .map((part) => part.text as string);
+      .filter((part) => {
+        return part.type === "text" && typeof part.text === "string";
+      })
+      .map((part) => {
+        return part.text as string;
+      });
 
     if (textParts.length > 0) {
       const joined = textParts.join(" ");

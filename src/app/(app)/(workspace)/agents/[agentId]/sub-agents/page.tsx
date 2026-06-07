@@ -16,7 +16,9 @@ async function fetchAgent(agentId: string, userId: string) {
 
   return appRuntime.runPromise(
     AgentService.getForUser(agentId, userId).pipe(
-      Effect.catchTag("AgentNotFoundError", () => Effect.succeed(null)),
+      Effect.catchTag("AgentNotFoundError", () => {
+        return Effect.succeed(null);
+      }),
     ),
   );
 }
@@ -59,7 +61,9 @@ export default async function AgentSubAgentsPage({ params }: Props) {
       <AgentSubagentsForm
         agentId={agentId}
         initialSubAgents={agent.subAgents}
-        ownedAgents={ownedAgents.filter((a) => a.id !== agentId)}
+        ownedAgents={ownedAgents.filter((a) => {
+          return a.id !== agentId;
+        })}
         readOnly={agent.isSystem}
       />
     </div>

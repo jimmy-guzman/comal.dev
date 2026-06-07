@@ -157,7 +157,10 @@ describe("projectMessages", () => {
       event({ eventType: "text-segment", payload: { segmentId: "t2", text: "b" }, sequence: 5 }),
     ]);
 
-    const types = result[0]?.parts.map((p) => p.type) ?? [];
+    const types =
+      result[0]?.parts.map((p) => {
+        return p.type;
+      }) ?? [];
 
     expect(types).toStrictEqual(["text", "step-start", "text"]);
   });
@@ -170,7 +173,11 @@ describe("projectMessages", () => {
       event({ eventType: "step-boundary", payload: {}, sequence: 4 }),
     ]);
 
-    expect(result[0]?.parts.map((p) => p.type)).toStrictEqual(["text"]);
+    expect(
+      result[0]?.parts.map((p) => {
+        return p.type;
+      }),
+    ).toStrictEqual(["text"]);
   });
 
   it("should interleave user and assistant messages by messageId grouping", () => {
@@ -215,12 +222,11 @@ describe("projectMessages", () => {
       }),
     ]);
 
-    expect(result.map((m) => `${m.role}:${m.id}`)).toStrictEqual([
-      "user:u1",
-      "assistant:a1",
-      "user:u2",
-      "assistant:a2",
-    ]);
+    expect(
+      result.map((m) => {
+        return `${m.role}:${m.id}`;
+      }),
+    ).toStrictEqual(["user:u1", "assistant:a1", "user:u2", "assistant:a2"]);
   });
 
   it("should drop empty assistant messages", () => {
@@ -247,10 +253,11 @@ describe("projectMessages", () => {
       }),
     ]);
 
-    expect(result[0]?.parts.flatMap((p) => (p.type === "text" ? [p.text] : []))).toStrictEqual([
-      "first ",
-      "second",
-    ]);
+    expect(
+      result[0]?.parts.flatMap((p) => {
+        return p.type === "text" ? [p.text] : [];
+      }),
+    ).toStrictEqual(["first ", "second"]);
   });
 
   it("should coalesce tool lifecycle across split messageIds into the originating bubble", () => {
@@ -311,7 +318,9 @@ describe("projectMessages", () => {
       }),
     ]);
 
-    const assistant = result.filter((m) => m.role === "assistant");
+    const assistant = result.filter((m) => {
+      return m.role === "assistant";
+    });
 
     expect(assistant).toHaveLength(1);
     expect(assistant[0]?.id).toBe("a1");

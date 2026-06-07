@@ -20,7 +20,9 @@ const tmdbTvDetails = (context: ToolContext) => {
       }
 
       const { data, error } = await tvSeriesDetails({
-        auth: () => `Bearer ${token}`,
+        auth: () => {
+          return `Bearer ${token}`;
+        },
         path: { series_id: seriesId },
         query: { language },
       });

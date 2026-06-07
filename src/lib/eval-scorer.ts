@@ -22,7 +22,9 @@ const levenshteinDistance = (a: string, b: string): number => {
 
   if (n === 0) return m;
 
-  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  let prev = Array.from({ length: n + 1 }, (_, i) => {
+    return i;
+  });
 
   for (let i = 1; i <= m; i++) {
     const curr = Array.from<number>({ length: n + 1 });
@@ -49,7 +51,9 @@ const judgeResponseSchema = z.object({
   score: z.number(),
 });
 
-const clampScore = (value: number) => Math.min(1, Math.max(0, value));
+const clampScore = (value: number) => {
+  return Math.min(1, Math.max(0, value));
+};
 
 const JUDGE_SYSTEM_PROMPT = `You are an evaluation judge for an AI agent's output.
 
@@ -118,7 +122,11 @@ export const scoreToolCall = (
   calls: ToolCallRecord[],
 ): { rationale: string; score: number } => {
   const checks: { label: string; ok: boolean }[] = [];
-  const called = new Set(calls.map((call) => call.toolName));
+  const called = new Set(
+    calls.map((call) => {
+      return call.toolName;
+    }),
+  );
 
   for (const tool of assertion.mustCall ?? []) {
     checks.push({ label: `must call ${displayToolName(tool)}`, ok: called.has(tool) });
@@ -140,8 +148,12 @@ export const scoreToolCall = (
     return { rationale: "No tool-call constraints.", score: 1 };
   }
 
-  const passed = checks.filter((check) => check.ok).length;
-  const lines = checks.map((check) => `${check.ok ? "✓" : "✗"} ${check.label}`);
+  const passed = checks.filter((check) => {
+    return check.ok;
+  }).length;
+  const lines = checks.map((check) => {
+    return `${check.ok ? "✓" : "✗"} ${check.label}`;
+  });
 
   return {
     rationale: [`${passed}/${checks.length} tool-call constraints met.`, ...lines].join("\n"),

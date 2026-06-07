@@ -41,12 +41,18 @@ export const AgentSuggestionsForm = ({ agentId, initialSuggestions, readOnly = f
 
   const form = useForm({
     defaultValues: {
-      suggestions: initialSuggestions.map((text) => ({ id: nanoid(), text })),
+      suggestions: initialSuggestions.map((text) => {
+        return { id: nanoid(), text };
+      }),
     },
     onSubmit: ({ value }) => {
       const cleaned = value.suggestions
-        .map((row) => row.text.trim())
-        .filter((text) => text.length > 0);
+        .map((row) => {
+          return row.text.trim();
+        })
+        .filter((text) => {
+          return text.length > 0;
+        });
 
       execute({ agentId, suggestions: cleaned });
     },

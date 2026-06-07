@@ -12,7 +12,9 @@ export const AppLive = Layer.succeed(Database, db);
 const retrySchedule = Schedule.exponential("100 millis").pipe(
   Schedule.jittered,
   Schedule.intersect(Schedule.recurs(3)),
-  Schedule.whileInput((error: DatabaseError) => isRetryableDbError(error.cause)),
+  Schedule.whileInput((error: DatabaseError) => {
+    return isRetryableDbError(error.cause);
+  }),
 );
 
 /**

@@ -34,7 +34,9 @@ async function fetchAgent(agentId: string, userId: string) {
 
   return appRuntime.runPromise(
     AgentService.getForUser(agentId, userId).pipe(
-      Effect.catchTag("AgentNotFoundError", () => Effect.succeed(null)),
+      Effect.catchTag("AgentNotFoundError", () => {
+        return Effect.succeed(null);
+      }),
     ),
   );
 }
@@ -50,7 +52,9 @@ async function fetchModelOutputCosts() {
       Effect.tapError((error) => {
         return Effect.logError("chat page model-pricing lookup failed", error);
       }),
-      Effect.catchAll(() => Effect.succeed(EMPTY_MODEL_OUTPUT_COSTS)),
+      Effect.catchAll(() => {
+        return Effect.succeed(EMPTY_MODEL_OUTPUT_COSTS);
+      }),
     ),
   );
 }
@@ -68,8 +72,12 @@ export default async function ChatPage({ params }: Props) {
 
   const conv = await appRuntime.runPromise(
     ChatStoreService.getConversationWithEvents(session.user.id, conversationId).pipe(
-      Effect.catchTag("ConversationNotFoundError", () => Effect.succeed(null)),
-      Effect.catchTag("ForbiddenError", () => Effect.succeed(null)),
+      Effect.catchTag("ConversationNotFoundError", () => {
+        return Effect.succeed(null);
+      }),
+      Effect.catchTag("ForbiddenError", () => {
+        return Effect.succeed(null);
+      }),
     ),
   );
 
@@ -85,7 +93,9 @@ export default async function ChatPage({ params }: Props) {
 
   const resolvedAgent = agent ?? agents[0];
 
-  const topLevelEvents = conv.events.filter((e) => e.parentToolCallId === null);
+  const topLevelEvents = conv.events.filter((e) => {
+    return e.parentToolCallId === null;
+  });
   const initialMessages = projectMessages(topLevelEvents);
   const subagentTraces = projectSubagentTraces(conv.events);
 

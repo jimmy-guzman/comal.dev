@@ -20,7 +20,9 @@ const tmdbTrending = (context: ToolContext) => {
       }
 
       const { data, error } = await trendingAll({
-        auth: () => `Bearer ${token}`,
+        auth: () => {
+          return `Bearer ${token}`;
+        },
         path: { time_window: timeWindow },
         query: { language },
       });

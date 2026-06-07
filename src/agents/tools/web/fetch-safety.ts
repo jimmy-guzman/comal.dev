@@ -48,7 +48,9 @@ const safeLookup = (hostname: string, options: LookupOptions, callback: LookupCa
 
   lookup(hostname, { all: true, family, verbatim: true })
     .then((records) => {
-      const allowed = records.filter(({ address }) => !isBlockedIp(address));
+      const allowed = records.filter(({ address }) => {
+        return !isBlockedIp(address);
+      });
 
       if (allowed.length === 0) {
         callback(new Error("URL resolves to a blocked address"), "");

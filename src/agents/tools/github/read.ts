@@ -6,7 +6,9 @@ import { rawGitHubProvider } from "./raw";
 const githubRead = tool({
   description:
     "Fetch the raw contents of one or more files from public GitHub repositories in a single call. Pass every file you intend to read up front in the `files` array; do not call this tool repeatedly for files in the same repo. Each file is returned as a discriminated entry: `{ ok: true, path, result }` on success or `{ ok: false, path, error }` on failure, so a single bad path does not fail the batch. File contents are truncated at 100 KB.",
-  execute: async ({ files }) => rawGitHubProvider.readFiles(files),
+  execute: async ({ files }) => {
+    return rawGitHubProvider.readFiles(files);
+  },
   inputSchema: z.object({
     files: z
       .array(

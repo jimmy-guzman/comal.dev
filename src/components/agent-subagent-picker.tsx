@@ -58,7 +58,9 @@ const AddSubagentPopover = ({
 }) => {
   const [open, setOpen] = useState(false);
 
-  const available = ownedAgents.filter((a) => !selectedIds.has(a.id));
+  const available = ownedAgents.filter((a) => {
+    return !selectedIds.has(a.id);
+  });
 
   return (
     <Popover onOpenChange={setOpen} open={open}>
@@ -173,12 +175,22 @@ export const AgentSubagentPicker = ({
   readOnly = false,
   value,
 }: Props) => {
-  const selectedIds = new Set(value.map((e) => e.childAgentId));
+  const selectedIds = new Set(
+    value.map((e) => {
+      return e.childAgentId;
+    }),
+  );
 
-  const candidateAgents = ownedAgents.filter((a) => a.id !== currentAgentId);
+  const candidateAgents = ownedAgents.filter((a) => {
+    return a.id !== currentAgentId;
+  });
 
   const nameFor = (childAgentId: string) => {
-    return ownedAgents.find((a) => a.id === childAgentId)?.name ?? childAgentId;
+    return (
+      ownedAgents.find((a) => {
+        return a.id === childAgentId;
+      })?.name ?? childAgentId
+    );
   };
 
   const handleAdd = (agent: OwnedAgent) => {
@@ -189,11 +201,19 @@ export const AgentSubagentPicker = ({
   };
 
   const handleChange = (childAgentId: string, next: SubAgentSelection) => {
-    onChange(value.map((e) => (e.childAgentId === childAgentId ? next : e)));
+    onChange(
+      value.map((e) => {
+        return e.childAgentId === childAgentId ? next : e;
+      }),
+    );
   };
 
   const handleRemove = (childAgentId: string) => {
-    onChange(value.filter((e) => e.childAgentId !== childAgentId));
+    onChange(
+      value.filter((e) => {
+        return e.childAgentId !== childAgentId;
+      }),
+    );
   };
 
   const aliasCounts = value.reduce<Record<string, number>>((acc, e) => {
@@ -253,7 +273,9 @@ export const AgentSubagentPicker = ({
         {readOnly ? null : (
           <AddSubagentPopover
             onAdd={handleAdd}
-            ownedAgents={candidateAgents.filter((a) => !selectedIds.has(a.id))}
+            ownedAgents={candidateAgents.filter((a) => {
+              return !selectedIds.has(a.id);
+            })}
             selectedIds={selectedIds}
           />
         )}

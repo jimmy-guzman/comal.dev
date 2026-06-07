@@ -22,7 +22,9 @@ export default async function AgentLayout({ children, params }: Props) {
   const [agent, agents] = await Promise.all([
     appRuntime.runPromise(
       AgentService.getForUser(agentId, session.user.id).pipe(
-        Effect.catchTag("AgentNotFoundError", () => Effect.succeed(null)),
+        Effect.catchTag("AgentNotFoundError", () => {
+          return Effect.succeed(null);
+        }),
       ),
     ),
     appRuntime.runPromise(AgentService.listForUser(session.user.id)),
@@ -35,7 +37,9 @@ export default async function AgentLayout({ children, params }: Props) {
       <AgentSlimHeader
         agentId={agentId}
         agentName={agent.name}
-        agents={agents.map((a) => ({ id: a.id, name: a.name }))}
+        agents={agents.map((a) => {
+          return { id: a.id, name: a.name };
+        })}
         isSystem={agent.isSystem}
       />
       <main className="min-w-0 flex-1 overflow-y-auto overscroll-y-contain">{children}</main>

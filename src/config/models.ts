@@ -60,12 +60,16 @@ type ModelGroup = (typeof MODEL_GROUPS)[number];
 export type ModelId = ModelGroup["models"][number]["id"];
 
 export const MODEL_IDS = MODEL_GROUPS.flatMap((group) => {
-  return group.models.map((model) => model.id);
+  return group.models.map((model) => {
+    return model.id;
+  });
 });
 
 export const getModelById = (id: string) => {
   for (const group of MODEL_GROUPS) {
-    const match = group.models.find((model) => model.id === id);
+    const match = group.models.find((model) => {
+      return model.id === id;
+    });
 
     if (match) {
       return { id: match.id, name: match.name, provider: group.provider };

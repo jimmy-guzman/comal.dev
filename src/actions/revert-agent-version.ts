@@ -25,13 +25,19 @@ export const revertAgentVersionAction = authClient
     );
 
     if (version.subAgents.length > 0) {
-      const childIds = version.subAgents.map((s) => s.childAgentId);
+      const childIds = version.subAgents.map((s) => {
+        return s.childAgentId;
+      });
 
       const owned = await appRuntime.runPromise(
         AgentService.listOwnedAgentIds(ctx.auth.user.id, childIds),
       );
 
-      const ownedIds = new Set(owned.map((row) => row.id));
+      const ownedIds = new Set(
+        owned.map((row) => {
+          return row.id;
+        }),
+      );
 
       for (const sub of version.subAgents) {
         if (!ownedIds.has(sub.childAgentId)) {

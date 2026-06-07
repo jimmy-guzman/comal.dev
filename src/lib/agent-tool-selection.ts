@@ -10,7 +10,9 @@ export const initialToolSelections = (
   existing?: { config: unknown; toolId: string }[],
 ): ToolSelection[] => {
   return tools.list().map((def) => {
-    const match = existing?.find((entry) => entry.toolId === def.id);
+    const match = existing?.find((entry) => {
+      return entry.toolId === def.id;
+    });
     const baseConfig = def.defaultConfig;
     const incomingConfig =
       match && typeof match.config === "object" && match.config !== null

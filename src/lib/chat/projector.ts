@@ -265,7 +265,9 @@ const finalizeMessages = (messages: UIMessage[]): UIMessage[] => {
 
       return { ...message, parts: trimmed };
     })
-    .filter((message) => message.parts.length > 0 || message.role === "user");
+    .filter((message) => {
+      return message.parts.length > 0 || message.role === "user";
+    });
 };
 
 export type SubagentTraces = Record<string, UIMessage[]>;
@@ -285,7 +287,9 @@ export const projectMessages = (events: ChatEventRow[]): UIMessage[] => {
 
     return owner;
   };
-  const sorted = events.toSorted((a, b) => a.sequence - b.sequence);
+  const sorted = events.toSorted((a, b) => {
+    return a.sequence - b.sequence;
+  });
 
   for (const row of sorted) {
     const payload = row.payload as ChatEventPayload<typeof row.eventType>;

@@ -28,7 +28,12 @@ export const ConversationsProvider = ({ children, initial = DEFAULT_INITIAL }: P
 
   const prependConversation = useCallback((conversation: RecentConversation) => {
     setConversations((current) => {
-      if (current.some((c) => c.id === conversation.id)) return current;
+      if (
+        current.some((c) => {
+          return c.id === conversation.id;
+        })
+      )
+        return current;
 
       return [conversation, ...current];
     });
@@ -36,7 +41,9 @@ export const ConversationsProvider = ({ children, initial = DEFAULT_INITIAL }: P
 
   const updateConversationTitle = useCallback((id: string, title: string) => {
     setConversations((current) => {
-      return current.map((c) => (c.id === id ? { ...c, title } : c));
+      return current.map((c) => {
+        return c.id === id ? { ...c, title } : c;
+      });
     });
   }, []);
 

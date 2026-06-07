@@ -50,7 +50,9 @@ interface AgentInput {
 type AgentPatch = (current: AgentInput) => AgentInput;
 
 const buildVersionTools = (tools: AgentToolInput[]) => {
-  return tools.map(({ config, toolId }) => ({ config, toolId }));
+  return tools.map(({ config, toolId }) => {
+    return { config, toolId };
+  });
 };
 
 const buildVersionSubAgents = (subAgents: AgentSubAgentInput[]) => {
@@ -281,7 +283,9 @@ export class AgentService extends Effect.Service<AgentService>()("AgentService",
             .orderBy(agent.id)
             .for("update");
 
-          const row = ownerAgents.find((ownerAgent) => ownerAgent.id === agentId);
+          const row = ownerAgents.find((ownerAgent) => {
+            return ownerAgent.id === agentId;
+          });
 
           if (!row) {
             const existing = await tx
@@ -356,7 +360,9 @@ export class AgentService extends Effect.Service<AgentService>()("AgentService",
           const cycle = detectSubAgentCycle(
             ownerEdges,
             agentId,
-            input.subAgents.map((subAgent) => subAgent.childAgentId),
+            input.subAgents.map((subAgent) => {
+              return subAgent.childAgentId;
+            }),
           );
 
           if (cycle) return { cycle } as const;
@@ -407,8 +413,12 @@ export class AgentService extends Effect.Service<AgentService>()("AgentService",
           }
 
           const keepEvalIds = input.evals
-            .map((e) => e.id)
-            .filter((id): id is string => id !== undefined);
+            .map((e) => {
+              return e.id;
+            })
+            .filter((id): id is string => {
+              return id !== undefined;
+            });
 
           await (keepEvalIds.length > 0
             ? tx
@@ -420,7 +430,11 @@ export class AgentService extends Effect.Service<AgentService>()("AgentService",
             .select({ id: agentEval.id })
             .from(agentEval)
             .where(eq(agentEval.agentId, agentId));
-          const existingIds = new Set(existingRows.map((existing) => existing.id));
+          const existingIds = new Set(
+            existingRows.map((existing) => {
+              return existing.id;
+            }),
+          );
 
           for (const evalEntry of input.evals) {
             const existingId =
@@ -518,7 +532,9 @@ export class AgentService extends Effect.Service<AgentService>()("AgentService",
     const remove = Effect.fn("AgentService.delete")(function* (agentId: string) {
       yield* Effect.annotateCurrentSpan("agentId", agentId);
 
-      yield* runQuery(() => db.delete(agent).where(eq(agent.id, agentId)));
+      yield* runQuery(() => {
+        return db.delete(agent).where(eq(agent.id, agentId));
+      });
     });
 
     const listOwnerSubAgentEdges = Effect.fn("AgentService.listOwnerSubAgentEdges")(function* (

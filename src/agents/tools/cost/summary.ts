@@ -58,9 +58,14 @@ export const buildCostSummary = (_config: unknown, context: ToolContext) => {
       agentId: z.string().min(1).describe("The ID of the agent to summarize cost for."),
       since: z
         .string()
-        .refine((value) => !Number.isNaN(Date.parse(value)), {
-          message: "since must be an ISO date string, e.g. 2025-01-01.",
-        })
+        .refine(
+          (value) => {
+            return !Number.isNaN(Date.parse(value));
+          },
+          {
+            message: "since must be an ISO date string, e.g. 2025-01-01.",
+          },
+        )
         .optional()
         .describe("Optional ISO date; only spend on or after this date is counted."),
     }),

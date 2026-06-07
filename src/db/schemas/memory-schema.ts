@@ -11,10 +11,20 @@ export const memory = pgTable(
     createdAt: timestamp("created_at").defaultNow().notNull(),
     embedding: vector("embedding", { dimensions: 1536 }),
     id: text("id").primaryKey(),
-    sourceAgentId: text("source_agent_id").references(() => agent.id, { onDelete: "set null" }),
+    sourceAgentId: text("source_agent_id").references(
+      () => {
+        return agent.id;
+      },
+      { onDelete: "set null" },
+    ),
     userId: text("user_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return user.id;
+        },
+        { onDelete: "cascade" },
+      ),
   },
   (table) => {
     return [
@@ -30,11 +40,18 @@ export const userMemorySettings = pgTable(
     cap: integer("cap").default(500).notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
-      .$onUpdate(() => new Date())
+      .$onUpdate(() => {
+        return new Date();
+      })
       .notNull(),
     userId: text("user_id")
       .primaryKey()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return user.id;
+        },
+        { onDelete: "cascade" },
+      ),
   },
   (table) => {
     return [

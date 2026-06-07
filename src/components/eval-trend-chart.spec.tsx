@@ -9,16 +9,30 @@ import { EvalTrendChart } from "./eval-trend-chart";
 
 vi.mock("@/components/evilcharts/charts/line-chart", () => {
   return {
-    ActiveDot: () => null,
-    Dot: () => null,
+    ActiveDot: () => {
+      return null;
+    },
+    Dot: () => {
+      return null;
+    },
     EvilLineChart: ({ children }: { children: ReactNode }) => {
       return <div>{children}</div>;
     },
-    Grid: () => null,
-    Line: () => null,
-    Tooltip: () => null,
-    XAxis: () => null,
-    YAxis: () => null,
+    Grid: () => {
+      return null;
+    },
+    Line: () => {
+      return null;
+    },
+    Tooltip: () => {
+      return null;
+    },
+    XAxis: () => {
+      return null;
+    },
+    YAxis: () => {
+      return null;
+    },
   };
 });
 

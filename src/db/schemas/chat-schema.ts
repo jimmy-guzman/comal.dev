@@ -19,10 +19,20 @@ export const conversation = pgTable(
   {
     agentId: text("agent_id")
       .notNull()
-      .references(() => agent.id, { onDelete: "cascade" }),
-    agentVersionId: text("agent_version_id").references(() => agentVersion.id, {
-      onDelete: "set null",
-    }),
+      .references(
+        () => {
+          return agent.id;
+        },
+        { onDelete: "cascade" },
+      ),
+    agentVersionId: text("agent_version_id").references(
+      () => {
+        return agentVersion.id;
+      },
+      {
+        onDelete: "set null",
+      },
+    ),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     id: text("id").primaryKey(),
     kind: text("kind").default("chat").notNull(),
@@ -30,11 +40,18 @@ export const conversation = pgTable(
     title: text("title").notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()
-      .$onUpdate(() => new Date())
+      .$onUpdate(() => {
+        return new Date();
+      })
       .notNull(),
     userId: text("user_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return user.id;
+        },
+        { onDelete: "cascade" },
+      ),
   },
   (table) => {
     return [
@@ -52,7 +69,12 @@ export const chatEvent = pgTable(
   {
     conversationId: text("conversation_id")
       .notNull()
-      .references(() => conversation.id, { onDelete: "cascade" }),
+      .references(
+        () => {
+          return conversation.id;
+        },
+        { onDelete: "cascade" },
+      ),
     costMicrodollars: integer("cost_microdollars"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     endedAt: timestamp("ended_at", { withTimezone: true }),

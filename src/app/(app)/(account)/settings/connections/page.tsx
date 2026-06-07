@@ -53,8 +53,12 @@ export default async function ConnectionsPage() {
     else oauthRows.push(status);
   }
 
-  const openrouterRow = apiKeyRows.find((r) => r.providerId === "openrouter");
-  const otherApiKeyRows = apiKeyRows.filter((r) => r.providerId !== "openrouter");
+  const openrouterRow = apiKeyRows.find((r) => {
+    return r.providerId === "openrouter";
+  });
+  const otherApiKeyRows = apiKeyRows.filter((r) => {
+    return r.providerId !== "openrouter";
+  });
 
   return (
     <div className="pb-safe-or-8 mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-6 p-4 sm:p-8">

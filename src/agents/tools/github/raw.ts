@@ -66,7 +66,11 @@ export const rawGitHubProvider = {
     const results: GitHubBatchEntry[] = [];
 
     for (const window of windows) {
-      const settled = await Promise.all(window.map((input) => fetchOne(input)));
+      const settled = await Promise.all(
+        window.map((input) => {
+          return fetchOne(input);
+        }),
+      );
 
       results.push(...settled);
     }

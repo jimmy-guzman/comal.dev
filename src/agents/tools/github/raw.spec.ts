@@ -59,8 +59,12 @@ describe("rawGitHubProvider.readFiles", () => {
       { owner: "o", path: "missing.ts", repo: "r" },
     ]);
 
-    const okEntries = entries.filter((entry) => entry.ok);
-    const errorEntries = entries.filter((entry) => !entry.ok);
+    const okEntries = entries.filter((entry) => {
+      return entry.ok;
+    });
+    const errorEntries = entries.filter((entry) => {
+      return !entry.ok;
+    });
 
     expect(okEntries).toHaveLength(1);
     expect(okEntries[0]?.path).toBe("a.ts");
@@ -81,7 +85,11 @@ describe("rawGitHubProvider.readFiles", () => {
     const entries = await rawGitHubProvider.readFiles(inputs);
 
     expect(entries).toHaveLength(7);
-    expect(entries.every((entry) => entry.ok)).toBe(true);
+    expect(
+      entries.every((entry) => {
+        return entry.ok;
+      }),
+    ).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(7);
   });
 
@@ -92,7 +100,9 @@ describe("rawGitHubProvider.readFiles", () => {
 
     const entries = await rawGitHubProvider.readFiles([{ owner: "o", path: "big.ts", repo: "r" }]);
 
-    const okEntries = entries.filter((entry) => entry.ok);
+    const okEntries = entries.filter((entry) => {
+      return entry.ok;
+    });
 
     expect(okEntries).toHaveLength(1);
     expect(okEntries[0]?.result.truncated).toBe(true);

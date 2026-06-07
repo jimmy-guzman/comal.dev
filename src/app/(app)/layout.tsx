@@ -51,7 +51,9 @@ async function SidebarAsync({ children }: { children: React.ReactNode }) {
   return (
     <ConversationsProvider initial={initialConversations}>
       <AppSidebar
-        agents={agents.map((a) => ({ id: a.id, name: a.name }))}
+        agents={agents.map((a) => {
+          return { id: a.id, name: a.name };
+        })}
         isSignedIn={isSignedIn}
       />
       {children}

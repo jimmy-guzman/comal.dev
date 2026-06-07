@@ -16,7 +16,9 @@ export const createAgentAction = authClient
   .inputSchema(agentInputSchema)
   .action(async ({ ctx, parsedInput }) => {
     if (parsedInput.subAgents.length > 0) {
-      const childIds = parsedInput.subAgents.map((s) => s.childAgentId);
+      const childIds = parsedInput.subAgents.map((s) => {
+        return s.childAgentId;
+      });
 
       const validation = await appRuntime.runPromise(
         Effect.all({
@@ -25,7 +27,11 @@ export const createAgentAction = authClient
         }),
       );
 
-      const ownedIds = new Set(validation.owned.map((row) => row.id));
+      const ownedIds = new Set(
+        validation.owned.map((row) => {
+          return row.id;
+        }),
+      );
 
       for (const [index, sub] of parsedInput.subAgents.entries()) {
         if (!ownedIds.has(sub.childAgentId)) {

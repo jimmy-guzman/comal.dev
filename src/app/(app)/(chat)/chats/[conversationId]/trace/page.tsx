@@ -26,8 +26,12 @@ export default async function TracePage({ params }: Props) {
 
   const trace = await appRuntime.runPromise(
     ChatStoreService.getConversationTrace(session.user.id, conversationId).pipe(
-      Effect.catchTag("ConversationNotFoundError", () => Effect.succeed(null)),
-      Effect.catchTag("ForbiddenError", () => Effect.succeed(null)),
+      Effect.catchTag("ConversationNotFoundError", () => {
+        return Effect.succeed(null);
+      }),
+      Effect.catchTag("ForbiddenError", () => {
+        return Effect.succeed(null);
+      }),
     ),
   );
 

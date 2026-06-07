@@ -177,8 +177,12 @@ export class EvalService extends Effect.Service<EvalService>()("EvalService", {
       });
 
       const groupIds = latestRows
-        .map((row) => row.lastRunRunGroupId)
-        .filter((id): id is string => id !== null);
+        .map((row) => {
+          return row.lastRunRunGroupId;
+        })
+        .filter((id): id is string => {
+          return id !== null;
+        });
 
       const groupAggregates = new Map<string, EvalRunAggregate>();
 
@@ -216,8 +220,12 @@ export class EvalService extends Effect.Service<EvalService>()("EvalService", {
         for (const [id, trials] of buckets) {
           if (trials.length === 0) continue;
 
-          const scores = trials.map((trial) => trial.score);
-          const sum = scores.reduce((acc, value) => acc + value, 0);
+          const scores = trials.map((trial) => {
+            return trial.score;
+          });
+          const sum = scores.reduce((acc, value) => {
+            return acc + value;
+          }, 0);
 
           groupAggregates.set(id, {
             count: trials.length,
@@ -342,7 +350,9 @@ export class EvalService extends Effect.Service<EvalService>()("EvalService", {
         };
       });
 
-      yield* runMutation(() => db.insert(agentEvalRun).values(rows));
+      yield* runMutation(() => {
+        return db.insert(agentEvalRun).values(rows);
+      });
     });
 
     return {
